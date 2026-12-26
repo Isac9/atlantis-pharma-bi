@@ -1,0 +1,79 @@
+/// Stocks de fin de mois chez les grossistes. Semi-additif : ne jamais sommer plusieurs mois.
+table fct_stocks
+	lineageTag: 34d116d9-e410-5fed-8db2-202a0c39b460
+
+	column mois
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: cf55518e-e312-5626-8127-00b9f26659e3
+		summarizeBy: none
+		sourceColumn: mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_grossiste
+		dataType: string
+		isHidden
+		lineageTag: d1daa4f9-3205-5166-9118-ed44eee793fd
+		summarizeBy: none
+		sourceColumn: code_grossiste
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_pays
+		dataType: string
+		isHidden
+		lineageTag: 6a3f215a-b8de-5c1c-bb19-eae794550a98
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_produit
+		dataType: string
+		isHidden
+		lineageTag: 3983ae76-166e-5542-a5a1-1adaa038b534
+		summarizeBy: none
+		sourceColumn: code_produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column stock_fin_qte
+		dataType: int64
+		formatString: #,0
+		lineageTag: d67a8e14-a5eb-520b-bea5-ccd11ee11b6e
+		summarizeBy: sum
+		sourceColumn: stock_fin_qte
+
+		annotation SummarizationSetBy = Automatic
+
+	column stock_fin_valeur
+		dataType: double
+		formatString: #,0
+		lineageTag: e18b9951-1b2a-5234-99c2-bf5b8be40bbb
+		summarizeBy: sum
+		sourceColumn: stock_fin_valeur
+
+		annotation SummarizationSetBy = Automatic
+
+	column en_rupture
+		dataType: int64
+		formatString: #,0
+		lineageTag: 103b47f3-fd98-5b5d-8b61-2757f8d141ea
+		summarizeBy: sum
+		sourceColumn: en_rupture
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_stocks = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "fct_stocks.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"mois", type date}, {"code_grossiste", type text}, {"code_pays", type text}, {"code_produit", type text}, {"stock_fin_qte", Int64.Type}, {"stock_fin_valeur", type number}, {"en_rupture", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

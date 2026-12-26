@@ -1,0 +1,19 @@
+domaine,indicateur,definition,regle_de_calcul,source,proprietaire_metier,niveau_fiabilite,frequence
+Ventes,CA Sell-out,"Valeur des ventes des grossistes aux pharmacies, au prix de cession labo HT",Somme des quantités vendues x prix de cession HT du produit,Fichiers mensuels des 4 grossistes,Direction commerciale,Moyen (déclaratif grossiste),Mensuelle
+Ventes,Qté Sell-out,Nombre de boîtes vendues par les grossistes aux pharmacies,Somme des quantités déclarées,Fichiers mensuels des 4 grossistes,Direction commerciale,Moyen (déclaratif grossiste),Mensuelle
+Ventes,CA Sell-out N-1,CA Sell-out de la même période l'année précédente,CA Sell-out décalé de 12 mois,Calcul Power BI,Direction commerciale,Moyen,Mensuelle
+Ventes,Évolution vs N-1 %,Croissance du CA Sell-out par rapport à la même période de l'année précédente,(CA Sell-out - CA Sell-out N-1) / CA Sell-out N-1,Calcul Power BI,Direction commerciale,Moyen,Mensuelle
+Ventes,CA Sell-out YTD,CA Sell-out cumulé depuis le 1er janvier,Cumul du CA Sell-out de janvier au mois sélectionné,Calcul Power BI,Direction commerciale,Moyen,Mensuelle
+Ventes,Objectif CA,Objectif de ventes fixé par la finance (valeur au prix de cession HT),Somme des objectifs par pays et produit,Fichier Excel annuel de la finance,Direction financière,Élevé,Annuelle (mensualisée)
+Ventes,Réalisation objectif %,Part de l'objectif atteinte,CA Sell-out / Objectif CA ; valable par pays et produit (l'objectif n'existe pas par zone),Calcul Power BI,Direction financière,Moyen,Mensuelle
+Ventes,Écart vs objectif,Différence en valeur entre le réalisé et l'objectif,CA Sell-out - Objectif CA,Calcul Power BI,Direction financière,Moyen,Mensuelle
+Sell-in,CA Sell-in net,Valeur facturée par le labo aux grossistes après remise (factures moins avoirs),Somme de quantité x prix unitaire x (1 - taux de remise),Export ERP des factures et avoirs,Direction financière,Élevé (comptable),Quotidienne
+Sell-in,Qté Sell-in,Nombre de boîtes facturées aux grossistes (avoirs déduits),Somme des quantités des factures et avoirs,Export ERP des factures et avoirs,Direction financière,Élevé (comptable),Quotidienne
+Sell-in,Ratio Sell-out / Sell-in,Rythme d'écoulement : boîtes revendues par boîte livrée,Qté Sell-out / Qté Sell-in,Calcul Power BI,Supply chain,Moyen,Mensuelle
+Stocks,Stock fin (Qté),Stock chez le grossiste au dernier mois de la période (jamais additionné entre mois),Somme des stocks du dernier mois disponible de la période,Fichiers de stocks des grossistes,Supply chain,Moyen (déclaratif grossiste),Mensuelle
+Stocks,Stock fin (Valeur),Valeur du stock de fin de période au prix de cession HT,Stock fin (Qté) x prix de cession HT,Fichiers de stocks des grossistes,Supply chain,Moyen,Mensuelle
+Stocks,Couverture de stock (mois),Nombre de mois de ventes que le stock peut couvrir,Stock fin (Qté) / moyenne des ventes des 3 derniers mois,Calcul Power BI,Supply chain,Moyen,Mensuelle
+Stocks,Taux de rupture %,Part des couples produit x grossiste à stock nul,Lignes de stock à zéro / lignes de stock suivies,Fichiers de stocks des grossistes,Supply chain,Moyen,Mensuelle
+Qualité,Nb contrôles en échec,Nombre de contrôles qualité en échec,Somme des contrôles au statut Échec,Table qualite_controles (dbt),Équipe data,Élevé,À chaque chargement
+Qualité,Taux de conformité %,Part des contrôles réussis,1 - contrôles en échec / contrôles OK ou en échec,Table qualite_controles (dbt),Équipe data,Élevé,À chaque chargement
+Terrain,Nb pharmacies visitées,Nombre de visites de pharmacies par les délégués médicaux,Somme des pharmacies visitées,Export CRM terrain,Direction commerciale,Moyen (saisie délégué),Quotidienne

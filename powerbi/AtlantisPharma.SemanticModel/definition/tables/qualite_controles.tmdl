@@ -1,0 +1,109 @@
+/// Résultat des contrôles qualité calculés par dbt à chaque chargement.
+table qualite_controles
+	lineageTag: f4f49238-9f75-530f-b347-32b5bb970920
+
+	column code_controle
+		dataType: string
+		lineageTag: 9e0e5c0f-f7ac-55c8-8ee2-9309de78e013
+		summarizeBy: none
+		sourceColumn: code_controle
+
+		annotation SummarizationSetBy = Automatic
+
+	column controle
+		dataType: string
+		lineageTag: a122a8e9-36fd-52ef-8702-5e2862bc30d5
+		summarizeBy: none
+		sourceColumn: controle
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_grossiste
+		dataType: string
+		isHidden
+		lineageTag: 4c2976e4-d1cc-5639-b72f-650e7649dba1
+		summarizeBy: none
+		sourceColumn: code_grossiste
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_pays
+		dataType: string
+		isHidden
+		lineageTag: c1d7ca4d-6018-5937-8dc5-f94242a8e1dc
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column mois
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 0f7e7ef8-fc60-55f9-85b4-6fcde37884ff
+		summarizeBy: none
+		sourceColumn: mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column valeur
+		dataType: double
+		formatString: #,0
+		lineageTag: 5ad22fe9-9555-54fc-a1f3-e1abf0bf05c7
+		summarizeBy: none
+		sourceColumn: valeur
+
+		annotation SummarizationSetBy = Automatic
+
+	column seuil
+		dataType: double
+		formatString: #,0
+		lineageTag: 9142c5dc-8cea-5c70-8f20-dd2021796554
+		summarizeBy: none
+		sourceColumn: seuil
+
+		annotation SummarizationSetBy = Automatic
+
+	column statut
+		dataType: string
+		lineageTag: a65c26cd-3133-5cac-82a3-925b608a4075
+		summarizeBy: none
+		sourceColumn: statut
+
+		annotation SummarizationSetBy = Automatic
+
+	column detail
+		dataType: string
+		lineageTag: 3fc54355-f256-5e08-9545-cee261838cc3
+		summarizeBy: none
+		sourceColumn: detail
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom_grossiste
+		dataType: string
+		lineageTag: 6e6a2ba3-d6a6-5c71-be66-059c4626ac62
+		summarizeBy: none
+		sourceColumn: nom_grossiste
+
+		annotation SummarizationSetBy = Automatic
+
+	column est_echec
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8e1d3609-f231-5ce8-9076-5c43316f9e6d
+		summarizeBy: sum
+		sourceColumn: est_echec
+
+		annotation SummarizationSetBy = Automatic
+
+	partition qualite_controles = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "qualite_controles.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"code_controle", type text}, {"controle", type text}, {"code_grossiste", type text}, {"code_pays", type text}, {"mois", type date}, {"valeur", type number}, {"seuil", type number}, {"statut", type text}, {"detail", type text}, {"nom_grossiste", type text}, {"est_echec", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

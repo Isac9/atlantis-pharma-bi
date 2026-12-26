@@ -1,0 +1,13 @@
+/// Ne voit que les données de la filiale CI.
+role 'Filiale Côte d''Ivoire'
+	modelPermission: read
+
+	tablePermission dim_pays = [code_pays] = "CI"
+
+	tablePermission dim_grossiste = [code_pays] = "CI"
+
+	tablePermission dim_localite = [code_pays] = "CI"
+
+	tablePermission securite_utilisateurs = FALSE ()
+
+	annotation PBI_Id = ad4aad2985e95d97b92c

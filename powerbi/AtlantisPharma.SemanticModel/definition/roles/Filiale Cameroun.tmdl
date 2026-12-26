@@ -1,0 +1,13 @@
+/// Ne voit que les données de la filiale CM.
+role 'Filiale Cameroun'
+	modelPermission: read
+
+	tablePermission dim_pays = [code_pays] = "CM"
+
+	tablePermission dim_grossiste = [code_pays] = "CM"
+
+	tablePermission dim_localite = [code_pays] = "CM"
+
+	tablePermission securite_utilisateurs = FALSE ()
+
+	annotation PBI_Id = 9604bf83deea5659b980

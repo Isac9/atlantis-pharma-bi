@@ -1,0 +1,79 @@
+/// Dictionnaire des indicateurs : définition, règle de calcul, source, propriétaire.
+table dictionnaire_kpi
+	lineageTag: fb945163-84aa-5ff2-9ff7-71962fdf9193
+
+	column domaine
+		dataType: string
+		lineageTag: c0cdf250-5edd-5a50-a2d9-7f62f15d008a
+		summarizeBy: none
+		sourceColumn: domaine
+
+		annotation SummarizationSetBy = Automatic
+
+	column indicateur
+		dataType: string
+		lineageTag: 4c6e3347-f5cd-542b-bb6f-dcb78d0634e2
+		summarizeBy: none
+		sourceColumn: indicateur
+
+		annotation SummarizationSetBy = Automatic
+
+	column definition
+		dataType: string
+		lineageTag: 3d262357-0635-5d64-ad97-67718d146681
+		summarizeBy: none
+		sourceColumn: definition
+
+		annotation SummarizationSetBy = Automatic
+
+	column regle_de_calcul
+		dataType: string
+		lineageTag: 36daf9e2-ef2e-57e6-a061-f3e7f35f5c22
+		summarizeBy: none
+		sourceColumn: regle_de_calcul
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: 2a8f2d08-9641-51f1-9727-d89539026b31
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column proprietaire_metier
+		dataType: string
+		lineageTag: e3b1255c-28a3-5efa-be45-874cdf13dc28
+		summarizeBy: none
+		sourceColumn: proprietaire_metier
+
+		annotation SummarizationSetBy = Automatic
+
+	column niveau_fiabilite
+		dataType: string
+		lineageTag: 4504f495-cdb8-5450-a900-23b458c6374f
+		summarizeBy: none
+		sourceColumn: niveau_fiabilite
+
+		annotation SummarizationSetBy = Automatic
+
+	column frequence
+		dataType: string
+		lineageTag: 4ce4b48d-ac4d-5967-a3a8-1b5b39ee4aa4
+		summarizeBy: none
+		sourceColumn: frequence
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dictionnaire_kpi = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "dictionnaire_kpi.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"domaine", type text}, {"indicateur", type text}, {"definition", type text}, {"regle_de_calcul", type text}, {"source", type text}, {"proprietaire_metier", type text}, {"niveau_fiabilite", type text}, {"frequence", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

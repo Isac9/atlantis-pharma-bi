@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "875fc72eab5758fc823f",
+  "displayName": "Sell-in et sell-out",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

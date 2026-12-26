@@ -1,0 +1,35 @@
+version: 2
+models:
+  - name: stg_ref__produits
+    columns:
+      - name: code_produit
+        data_tests: [unique, not_null]
+      - name: prix_cession_ht
+        data_tests: [not_null]
+  - name: stg_ref__localites
+    columns:
+      - name: code_localite
+        data_tests: [unique, not_null]
+      - name: localite_normalisee
+        description: Doit être unique, sinon la reconnaissance des noms saisis à la main serait ambiguë.
+        data_tests: [unique]
+  - name: stg_ref__correspondance_produits
+    data_tests:
+      - dbt_utils_unique_combinaison:
+          arguments: {colonnes: [code_grossiste, code_produit_grossiste]}
+  - name: stg_erp__factures
+    columns:
+      - name: num_piece
+        data_tests: [unique, not_null]
+      - name: type_piece
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['FA', 'AV']}
+      - name: code_client
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_ref__grossistes'), field: code_client_erp}
+  - name: stg_finance__objectifs
+    columns:
+      - name: mois
+        data_tests: [not_null]

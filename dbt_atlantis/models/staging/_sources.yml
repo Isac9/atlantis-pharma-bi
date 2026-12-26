@@ -1,0 +1,24 @@
+version: 2
+sources:
+  - name: raw
+    description: Fichiers bruts chargés tels quels (tout en texte) par ingestion/charger_brut.py
+    schema: raw
+    tables:
+      - name: ref_produits
+      - name: ref_localites
+      - name: ref_grossistes
+      - name: ref_pays
+      - name: ref_correspondance_produits
+      - name: ref_delegues
+      - name: mednova_ventes
+      - name: mednova_stocks
+      - name: pharmaflux_ventes
+      - name: pharmaflux_stocks
+      - name: sahelmed_ventes
+      - name: sahelmed_stocks
+      - name: camsante_ventes
+      - name: camsante_stocks
+      - name: erp_factures
+      - name: finance_objectifs
+      - name: crm_visites
+      - name: journal_chargements

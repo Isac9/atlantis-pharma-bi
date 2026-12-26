@@ -1,0 +1,93 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "508ce37ed20f5293ba87",
+  "position": {
+    "x": 20,
+    "y": 85,
+    "z": 3000,
+    "width": 1240,
+    "height": 330,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_date"
+                    }
+                  },
+                  "Property": "mois_annee"
+                }
+              },
+              "queryRef": "dim_date.mois_annee",
+              "nativeQueryRef": "mois_annee",
+              "displayName": "Mois"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures"
+                    }
+                  },
+                  "Property": "Qté Sell-in"
+                }
+              },
+              "queryRef": "Mesures.Qté Sell-in",
+              "nativeQueryRef": "Qté Sell-in"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures"
+                    }
+                  },
+                  "Property": "Qté Sell-out"
+                }
+              },
+              "queryRef": "Mesures.Qté Sell-out",
+              "nativeQueryRef": "Qté Sell-out"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Boîtes livrées (sell-in) et revendues (sell-out) par mois'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

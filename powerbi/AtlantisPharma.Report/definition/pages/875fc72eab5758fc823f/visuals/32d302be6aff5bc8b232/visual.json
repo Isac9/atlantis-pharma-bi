@@ -1,0 +1,131 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "32d302be6aff5bc8b232",
+  "position": {
+    "x": 20,
+    "y": 430,
+    "z": 4000,
+    "width": 1240,
+    "height": 270,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_grossiste"
+                    }
+                  },
+                  "Property": "nom_grossiste"
+                }
+              },
+              "queryRef": "dim_grossiste.nom_grossiste",
+              "nativeQueryRef": "nom_grossiste",
+              "displayName": "Grossiste"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures"
+                    }
+                  },
+                  "Property": "CA Sell-in net"
+                }
+              },
+              "queryRef": "Mesures.CA Sell-in net",
+              "nativeQueryRef": "CA Sell-in net"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures"
+                    }
+                  },
+                  "Property": "Qté Sell-in"
+                }
+              },
+              "queryRef": "Mesures.Qté Sell-in",
+              "nativeQueryRef": "Qté Sell-in"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures"
+                    }
+                  },
+                  "Property": "Qté Sell-out"
+                }
+              },
+              "queryRef": "Mesures.Qté Sell-out",
+              "nativeQueryRef": "Qté Sell-out"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures"
+                    }
+                  },
+                  "Property": "Ratio Sell-out / Sell-in"
+                }
+              },
+              "queryRef": "Mesures.Ratio Sell-out / Sell-in",
+              "nativeQueryRef": "Ratio Sell-out / Sell-in"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mesures"
+                    }
+                  },
+                  "Property": "Stock fin (Qté)"
+                }
+              },
+              "queryRef": "Mesures.Stock fin (Qté)",
+              "nativeQueryRef": "Stock fin (Qté)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Synthèse par grossiste'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

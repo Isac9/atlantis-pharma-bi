@@ -1,0 +1,52 @@
+/// Objectifs de la finance par mois, pays et produit (pas de détail par zone).
+table fct_objectifs
+	lineageTag: ec0acb91-915d-59cf-a675-693a5a04b428
+
+	column mois
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: 65fa9656-1cac-5656-86fb-3c3f1934a8bb
+		summarizeBy: none
+		sourceColumn: mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_pays
+		dataType: string
+		isHidden
+		lineageTag: ecbd3ed0-1e9d-510c-87ee-c7bb42cf6df7
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_produit
+		dataType: string
+		isHidden
+		lineageTag: fb6a9de4-29c7-5fbd-a971-c29b3b56fc30
+		summarizeBy: none
+		sourceColumn: code_produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column objectif_ca
+		dataType: double
+		formatString: #,0
+		lineageTag: 084e2f11-3e4e-57fb-a470-42910d4cf2ef
+		summarizeBy: sum
+		sourceColumn: objectif_ca
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_objectifs = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "fct_objectifs.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"mois", type date}, {"code_pays", type text}, {"code_produit", type text}, {"objectif_ca", type number}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

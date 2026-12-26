@@ -1,0 +1,34 @@
+/// Table de sécurité : quel utilisateur voit quel pays (RLS dynamique). Masquée.
+table securite_utilisateurs
+	lineageTag: 45504dea-2596-589f-b7f4-0398bd4d86b4
+	isHidden
+
+	column email
+		dataType: string
+		isHidden
+		lineageTag: 5718b510-8caa-57e5-b8f2-7cf6db3a943f
+		summarizeBy: none
+		sourceColumn: email
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_pays
+		dataType: string
+		isHidden
+		lineageTag: 8d2e73fb-cafb-5895-a74b-3c5f139bb83f
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	partition securite_utilisateurs = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "securite_utilisateurs.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"email", type text}, {"code_pays", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

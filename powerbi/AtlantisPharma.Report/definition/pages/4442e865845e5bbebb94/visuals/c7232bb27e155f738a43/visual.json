@@ -1,0 +1,121 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c7232bb27e155f738a43",
+  "position": {
+    "x": 460,
+    "y": 135,
+    "z": 6000,
+    "width": 800,
+    "height": 565,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_date"
+                    }
+                  },
+                  "Property": "mois_annee"
+                }
+              },
+              "queryRef": "dim_date.mois_annee",
+              "nativeQueryRef": "mois_annee",
+              "displayName": "Mois"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qualite_controles"
+                    }
+                  },
+                  "Property": "nom_grossiste"
+                }
+              },
+              "queryRef": "qualite_controles.nom_grossiste",
+              "nativeQueryRef": "nom_grossiste",
+              "displayName": "Grossiste"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qualite_controles"
+                    }
+                  },
+                  "Property": "controle"
+                }
+              },
+              "queryRef": "qualite_controles.controle",
+              "nativeQueryRef": "controle",
+              "displayName": "Contrôle"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qualite_controles"
+                    }
+                  },
+                  "Property": "statut"
+                }
+              },
+              "queryRef": "qualite_controles.statut",
+              "nativeQueryRef": "statut",
+              "displayName": "Statut"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "qualite_controles"
+                    }
+                  },
+                  "Property": "detail"
+                }
+              },
+              "queryRef": "qualite_controles.detail",
+              "nativeQueryRef": "detail",
+              "displayName": "Détail"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Détail des contrôles (filtrer le statut sur Échec)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,67 @@
+version: 2
+models:
+  - name: dim_date
+    columns:
+      - name: date
+        data_tests: [unique, not_null]
+  - name: dim_produit
+    columns:
+      - name: code_produit
+        data_tests: [unique, not_null]
+  - name: dim_localite
+    columns:
+      - name: code_localite
+        data_tests: [unique, not_null]
+  - name: dim_grossiste
+    columns:
+      - name: code_grossiste
+        data_tests: [unique, not_null]
+  - name: dim_pays
+    columns:
+      - name: code_pays
+        data_tests: [unique, not_null]
+  - name: fct_sell_out
+    description: Ventes sell-out par mois, grossiste, produit et localité.
+    data_tests:
+      - dbt_utils_unique_combinaison:
+          arguments: {colonnes: [mois, code_grossiste, code_produit, code_localite]}
+    columns:
+      - name: code_produit
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_produit'), field: code_produit}}
+      - name: code_localite
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_localite'), field: code_localite}}
+      - name: qte_sell_out
+        data_tests: [not_null]
+  - name: fct_sell_in
+    columns:
+      - name: code_produit
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_produit'), field: code_produit}}
+      - name: date_piece
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date}}
+  - name: fct_stocks
+    data_tests:
+      - dbt_utils_unique_combinaison:
+          arguments: {colonnes: [mois, code_grossiste, code_produit]}
+    columns:
+      - name: stock_fin_qte
+        data_tests:
+          - dbt_utils_positif_ou_nul
+  - name: fct_objectifs
+    data_tests:
+      - dbt_utils_unique_combinaison:
+          arguments: {colonnes: [mois, code_pays, code_produit]}
+  - name: qualite_controles
+    columns:
+      - name: statut
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['OK', 'Échec', 'Non calculable', 'Info']}
+  - name: securite_utilisateurs
+    columns:
+      - name: code_pays
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_pays'), field: code_pays}}

@@ -1,0 +1,113 @@
+/// Factures et avoirs du labo aux grossistes (export ERP).
+table fct_sell_in
+	lineageTag: 2d6688b2-3d69-585e-ace2-51e7cbc542e7
+
+	column num_piece
+		dataType: string
+		lineageTag: 0afd0b05-69f7-544a-88b3-46f14590a14e
+		summarizeBy: none
+		sourceColumn: num_piece
+
+		annotation SummarizationSetBy = Automatic
+
+	column type_piece
+		dataType: string
+		lineageTag: 84369f36-7d97-53a2-81fe-3f2a5306c573
+		summarizeBy: none
+		sourceColumn: type_piece
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_piece
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: c95ebe6c-2c78-592b-95c2-8ee04eaf5363
+		summarizeBy: none
+		sourceColumn: date_piece
+
+		annotation SummarizationSetBy = Automatic
+
+	column mois
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: 06694593-8011-5c38-8bb7-b9d14b8e534e
+		summarizeBy: none
+		sourceColumn: mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_grossiste
+		dataType: string
+		isHidden
+		lineageTag: e0310997-c5b9-5363-9f43-abd87671c84e
+		summarizeBy: none
+		sourceColumn: code_grossiste
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_pays
+		dataType: string
+		isHidden
+		lineageTag: 378792b2-6f41-5ad5-8831-bf25f76408ea
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_produit
+		dataType: string
+		isHidden
+		lineageTag: be394ad7-1a8e-5027-ba0a-97119f9c33aa
+		summarizeBy: none
+		sourceColumn: code_produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column qte_sell_in
+		dataType: int64
+		formatString: #,0
+		lineageTag: a5aa5954-195c-5403-85af-569a4953c93d
+		summarizeBy: sum
+		sourceColumn: qte_sell_in
+
+		annotation SummarizationSetBy = Automatic
+
+	column montant_brut
+		dataType: double
+		formatString: #,0
+		lineageTag: 0ff81849-6b88-50ea-ab99-0beb3c0016f7
+		summarizeBy: sum
+		sourceColumn: montant_brut
+
+		annotation SummarizationSetBy = Automatic
+
+	column montant_net
+		dataType: double
+		formatString: #,0
+		lineageTag: 66c41a05-9498-514d-a4ea-23cd494f9434
+		summarizeBy: sum
+		sourceColumn: montant_net
+
+		annotation SummarizationSetBy = Automatic
+
+	column devise
+		dataType: string
+		lineageTag: 140750e0-cfcb-5671-822a-26ff0633e6b2
+		summarizeBy: none
+		sourceColumn: devise
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_sell_in = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "fct_sell_in.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"num_piece", type text}, {"type_piece", type text}, {"date_piece", type date}, {"mois", type date}, {"code_grossiste", type text}, {"code_pays", type text}, {"code_produit", type text}, {"qte_sell_in", Int64.Type}, {"montant_brut", type number}, {"montant_net", type number}, {"devise", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

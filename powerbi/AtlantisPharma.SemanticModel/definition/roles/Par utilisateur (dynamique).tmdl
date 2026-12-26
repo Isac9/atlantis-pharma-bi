@@ -1,0 +1,13 @@
+/// Chaque utilisateur voit les pays listés pour son e-mail dans la table securite_utilisateurs.
+role 'Par utilisateur (dynamique)'
+	modelPermission: read
+
+	tablePermission dim_pays = [code_pays] IN CALCULATETABLE ( VALUES ( securite_utilisateurs[code_pays] ), securite_utilisateurs[email] = LOWER ( USERPRINCIPALNAME () ) )
+
+	tablePermission dim_grossiste = [code_pays] IN CALCULATETABLE ( VALUES ( securite_utilisateurs[code_pays] ), securite_utilisateurs[email] = LOWER ( USERPRINCIPALNAME () ) )
+
+	tablePermission dim_localite = [code_pays] IN CALCULATETABLE ( VALUES ( securite_utilisateurs[code_pays] ), securite_utilisateurs[email] = LOWER ( USERPRINCIPALNAME () ) )
+
+	tablePermission securite_utilisateurs = [email] = LOWER ( USERPRINCIPALNAME () )
+
+	annotation PBI_Id = b93c668a54525529a534

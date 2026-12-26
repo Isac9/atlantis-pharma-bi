@@ -1,0 +1,15 @@
+.venv/
+data/
+__pycache__/
+dbt_atlantis/target/
+dbt_atlantis/logs/
+dbt_atlantis/dbt_packages/
+logs/
+.env
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+# Notes personnelles et versions HTML
+docs/MEMO*
+docs/*.html
+docs/vers_html.py
+dbt_atlantis/.user.yml

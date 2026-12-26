@@ -1,0 +1,161 @@
+/// Toutes les mesures DAX du modèle, rangées par dossier.
+table Mesures
+	lineageTag: e217aca3-d51c-581b-aee4-44c4e9cb7b33
+
+	/// Valeur des ventes des grossistes aux pharmacies, au prix de cession labo HT (FCFA).
+	measure 'CA Sell-out' = SUM ( fct_sell_out[ca_sell_out] )
+		formatString: #,0
+		displayFolder: Ventes
+		lineageTag: e6762427-cd49-5f28-bd14-60efbc6e2e74
+
+	/// Boîtes vendues par les grossistes.
+	measure 'Qté Sell-out' = SUM ( fct_sell_out[qte_sell_out] )
+		formatString: #,0
+		displayFolder: Ventes
+		lineageTag: 9e47e4b7-9504-5141-b0d4-3a91fde94b38
+
+	/// Dernier mois pour lequel des ventes ont été chargées. Sert à comparer à périmètre égal.
+	measure 'Dernier mois de ventes' = CALCULATE ( MAX ( fct_sell_out[mois] ), REMOVEFILTERS () )
+		formatString: dd/mm/yyyy
+		displayFolder: Ventes
+		lineageTag: 28435b0a-eba2-574e-b25f-7fe7197ad98e
+
+	/// CA Sell-out de la même période un an plus tôt, limitée aux mois déjà chargés cette année (périmètre égal).
+	measure 'CA Sell-out N-1' = ```
+			VAR FinComparable = EOMONTH ( [Dernier mois de ventes], 0 )
+			VAR DatesComparables = FILTER ( VALUES ( dim_date[date] ), dim_date[date] <= FinComparable )
+			RETURN CALCULATE ( [CA Sell-out], SAMEPERIODLASTYEAR ( DatesComparables ) )
+			```
+		formatString: #,0
+		displayFolder: Ventes
+		lineageTag: 235e945b-03b6-5760-b2d2-1c800bb64b1a
+
+	/// Croissance du CA Sell-out par rapport à N-1.
+	measure 'Évolution vs N-1 %' = DIVIDE ( [CA Sell-out] - [CA Sell-out N-1], [CA Sell-out N-1] )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: Ventes
+		lineageTag: fa616614-4640-5522-b606-57710bf4a382
+
+	/// CA Sell-out cumulé depuis le 1er janvier.
+	measure 'CA Sell-out YTD' = TOTALYTD ( [CA Sell-out], dim_date[date] )
+		formatString: #,0
+		displayFolder: Ventes
+		lineageTag: 8a8ec2e1-7445-5e96-9e83-0260a38a7a62
+
+	/// Objectif de la finance, limité aux mois déjà chargés. N'existe pas par zone : à lire par pays ou produit.
+	measure 'Objectif CA' = ```
+			VAR DernierMois = [Dernier mois de ventes]
+			RETURN CALCULATE ( SUM ( fct_objectifs[objectif_ca] ), KEEPFILTERS ( dim_date[date] <= DernierMois ) )
+			```
+		formatString: #,0
+		displayFolder: Ventes
+		lineageTag: cb536ada-5108-521f-b472-1f16759c6567
+
+	/// CA Sell-out / Objectif CA.
+	measure 'Réalisation objectif %' = DIVIDE ( [CA Sell-out], [Objectif CA] )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: Ventes
+		lineageTag: e00032e2-62d6-51be-8197-aaacb1633f18
+
+	/// CA Sell-out moins l'objectif.
+	measure 'Écart vs objectif' = [CA Sell-out] - [Objectif CA]
+		formatString: #,0
+		displayFolder: Ventes
+		lineageTag: 4ee892a7-b8e6-55ae-94c9-162bcd548fbc
+
+	/// Facturé par le labo aux grossistes, après remise, avoirs déduits (FCFA).
+	measure 'CA Sell-in net' = SUM ( fct_sell_in[montant_net] )
+		formatString: #,0
+		displayFolder: Sell-in
+		lineageTag: dd72541c-9689-5668-b46e-ad08e19f2dc5
+
+	/// Boîtes facturées, avoirs déduits.
+	measure 'Qté Sell-in' = SUM ( fct_sell_in[qte_sell_in] )
+		formatString: #,0
+		displayFolder: Sell-in
+		lineageTag: 6a6258ae-059d-55de-b434-aafd3f1fe88f
+
+	/// Boîtes revendues par boîte livrée : < 1 le stock grossiste monte, > 1 il baisse.
+	measure 'Ratio Sell-out / Sell-in' = DIVIDE ( [Qté Sell-out], [Qté Sell-in] )
+		formatString: 0.00
+		displayFolder: Sell-in
+		lineageTag: 6a021624-09e1-5c4f-bf58-d51291873b2b
+
+	/// Dernier mois avec un stock dans la sélection.
+	measure 'Dernier mois de stock' = MAX ( fct_stocks[mois] )
+		formatString: dd/mm/yyyy
+		displayFolder: Stocks
+		lineageTag: d5659cc3-59a4-5115-bdfb-517c816d9e80
+
+	/// Stock du dernier mois de la période (semi-additif : on ne somme jamais plusieurs mois).
+	measure 'Stock fin (Qté)' = ```
+			VAR DernierMois = [Dernier mois de stock]
+			RETURN CALCULATE ( SUM ( fct_stocks[stock_fin_qte] ), dim_date[date] = DernierMois )
+			```
+		formatString: #,0
+		displayFolder: Stocks
+		lineageTag: 3ca8b8e4-d3f4-5afd-b607-6f540f437a3c
+
+	/// Valeur du stock de fin de période au prix de cession HT.
+	measure 'Stock fin (Valeur)' = ```
+			VAR DernierMois = [Dernier mois de stock]
+			RETURN CALCULATE ( SUM ( fct_stocks[stock_fin_valeur] ), dim_date[date] = DernierMois )
+			```
+		formatString: #,0
+		displayFolder: Stocks
+		lineageTag: a7e2419d-f1f1-5646-96c0-331a1cbda7b3
+
+	/// Moyenne mensuelle des ventes sur les 3 mois qui finissent au dernier mois de stock.
+	measure 'Ventes moyennes 3 mois (Qté)' = ```
+			VAR DernierMois = [Dernier mois de stock]
+			RETURN DIVIDE ( CALCULATE ( [Qté Sell-out], DATESINPERIOD ( dim_date[date], DernierMois, -3, MONTH ) ), 3 )
+			```
+		formatString: #,0
+		displayFolder: Stocks
+		lineageTag: b7371a01-3b4f-5a94-b2f0-818023e8cf49
+
+	/// Nombre de mois de ventes couverts par le stock.
+	measure 'Couverture de stock (mois)' = DIVIDE ( [Stock fin (Qté)], [Ventes moyennes 3 mois (Qté)] )
+		formatString: #,0.0
+		displayFolder: Stocks
+		lineageTag: a464c8a7-1aab-5f41-857b-aeea71ff5cfd
+
+	/// Part des couples produit x grossiste x mois à stock nul.
+	measure 'Taux de rupture %' = DIVIDE ( SUM ( fct_stocks[en_rupture] ), COUNTROWS ( fct_stocks ) )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: Stocks
+		lineageTag: 7c2fddc2-591d-5c86-9433-2832c42fbe47
+
+	/// Nombre de contrôles qualité au statut Échec.
+	measure 'Nb contrôles en échec' = SUM ( qualite_controles[est_echec] ) + 0
+		formatString: #,0
+		displayFolder: Qualité
+		lineageTag: 91a3e4d9-23da-5ead-bab9-bdff6f92907d
+
+	/// Part des contrôles réussis (hors 'Non calculable' et 'Info').
+	measure 'Taux de conformité %' = 1 - DIVIDE ( [Nb contrôles en échec], CALCULATE ( COUNTROWS ( qualite_controles ), qualite_controles[statut] IN { "OK", "Échec" } ) )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: Qualité
+		lineageTag: 2b1b41b9-b718-5882-9237-9c30af560340
+
+	/// Pharmacies visitées par les délégués médicaux.
+	measure 'Nb pharmacies visitées' = SUM ( fct_visites[nb_pharmacies_visitees] )
+		formatString: #,0
+		displayFolder: Terrain
+		lineageTag: cccc818a-1665-59b2-88c3-fc80a237734d
+
+	column Colonne
+		dataType: string
+		isHidden
+		lineageTag: 9d644f65-70bb-5040-9696-3a60ab393d5e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Colonne]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Mesures = calculated
+		mode: import
+		source = ROW ( "Colonne", "" )
+
+	annotation PBI_Id = cbc730a8c4625de0b76d

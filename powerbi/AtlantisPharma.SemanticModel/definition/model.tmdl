@@ -1,0 +1,37 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DossierDonnees", "dim_date", "dim_pays", "dim_produit", "dim_localite", "dim_grossiste", "dim_delegue", "fct_sell_out", "fct_sell_in", "fct_stocks", "fct_objectifs", "fct_visites", "qualite_controles", "dictionnaire_kpi", "securite_utilisateurs"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Mesures
+ref table dim_date
+ref table dim_pays
+ref table dim_produit
+ref table dim_localite
+ref table dim_grossiste
+ref table dim_delegue
+ref table fct_sell_out
+ref table fct_sell_in
+ref table fct_stocks
+ref table fct_objectifs
+ref table fct_visites
+ref table qualite_controles
+ref table dictionnaire_kpi
+ref table securite_utilisateurs
+
+ref role 'Filiale Côte d''Ivoire'
+ref role 'Filiale Burkina Faso'
+ref role 'Filiale Cameroun'
+ref role 'Par utilisateur (dynamique)'
+
+ref cultureInfo fr-FR

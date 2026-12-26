@@ -1,0 +1,60 @@
+table fct_visites
+	lineageTag: ed3bd2ed-5d93-55a3-8b26-aa95c5415cfa
+
+	column date_visite
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: 39ace320-bfa3-5696-bc7d-a0df4b77c22f
+		summarizeBy: none
+		sourceColumn: date_visite
+
+		annotation SummarizationSetBy = Automatic
+
+	column matricule
+		dataType: string
+		isHidden
+		lineageTag: e68755c4-3232-5a0f-8c2a-db4d034f4aa9
+		summarizeBy: none
+		sourceColumn: matricule
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_localite
+		dataType: string
+		isHidden
+		lineageTag: 892a9081-72fa-5b12-bf95-08bed56f6f7b
+		summarizeBy: none
+		sourceColumn: code_localite
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_pays
+		dataType: string
+		isHidden
+		lineageTag: 96fd5a23-9fff-5038-8f5b-9e380ac80ee5
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column nb_pharmacies_visitees
+		dataType: int64
+		formatString: #,0
+		lineageTag: 47e83bf5-4c56-5cf6-972a-7540721ad651
+		summarizeBy: sum
+		sourceColumn: nb_pharmacies_visitees
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_visites = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "fct_visites.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"date_visite", type date}, {"matricule", type text}, {"code_localite", type text}, {"code_pays", type text}, {"nb_pharmacies_visitees", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

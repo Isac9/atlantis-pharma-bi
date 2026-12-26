@@ -1,0 +1,21 @@
+version: 2
+models:
+  - name: int_ventes_unifiees
+    description: Ventes des 4 grossistes dans un format unique, codes ramenés au référentiel labo.
+    columns:
+      - name: code_produit
+        description: Code produit labo. Null si le code du grossiste n'est pas dans la table de correspondance.
+        data_tests:
+          - not_null:
+              config: {warn_if: ">0", error_if: ">500"}
+      - name: code_localite
+        description: Code localité labo. Null si la localité saisie n'a pas pu être reconnue.
+        data_tests:
+          - not_null:
+              config: {warn_if: ">0", error_if: ">500"}
+  - name: int_stocks_unifies
+    columns:
+      - name: code_produit
+        data_tests:
+          - not_null:
+              config: {warn_if: ">0", error_if: ">50"}

@@ -1,0 +1,31 @@
+name: atlantis
+version: "1.0.0"
+config-version: 2
+profile: atlantis
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+models:
+  atlantis:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  atlantis:
+    +schema: referentiel
+    alias_localites:
+      +column_types: {localite_normalisee: text, code_localite: text}
+    complements_correspondance_produits:
+      +column_types: {code_grossiste: text, code_produit_grossiste: text, code_produit: text}
+    seed_securite_utilisateurs:
+      +column_types: {email: text, code_pays: text}

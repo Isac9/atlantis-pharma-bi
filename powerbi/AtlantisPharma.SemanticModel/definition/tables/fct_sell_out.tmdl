@@ -1,0 +1,88 @@
+/// Ventes des grossistes aux pharmacies (mois x grossiste x produit x localité).
+table fct_sell_out
+	lineageTag: f46ab78a-d3e4-59d3-862f-fc5d3c86f5d1
+
+	column mois
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: bbdb2775-6e41-51bd-b296-1ff3d569917e
+		summarizeBy: none
+		sourceColumn: mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_grossiste
+		dataType: string
+		isHidden
+		lineageTag: 4b17bfe7-9442-5b7f-8401-d46d2ce66b05
+		summarizeBy: none
+		sourceColumn: code_grossiste
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_pays
+		dataType: string
+		isHidden
+		lineageTag: fe8042d2-e112-57b5-a9e0-a3b8c5c6d4fa
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_produit
+		dataType: string
+		isHidden
+		lineageTag: e660788d-c5f8-5a80-ae00-379e0cb38048
+		summarizeBy: none
+		sourceColumn: code_produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_localite
+		dataType: string
+		isHidden
+		lineageTag: b41176ae-b815-572d-a14c-cb0a076b7c70
+		summarizeBy: none
+		sourceColumn: code_localite
+
+		annotation SummarizationSetBy = Automatic
+
+	column qte_sell_out
+		dataType: int64
+		formatString: #,0
+		lineageTag: a137a70e-726d-5467-923d-a4ac497c7292
+		summarizeBy: sum
+		sourceColumn: qte_sell_out
+
+		annotation SummarizationSetBy = Automatic
+
+	column ca_sell_out
+		dataType: double
+		formatString: #,0
+		lineageTag: 82c50bd2-1705-56ee-82d3-654836e47662
+		summarizeBy: sum
+		sourceColumn: ca_sell_out
+
+		annotation SummarizationSetBy = Automatic
+
+	column montant_declare_grossiste
+		dataType: double
+		formatString: #,0
+		lineageTag: 17cb3d74-edc1-59a7-ab96-bf3cd26dbba6
+		summarizeBy: sum
+		sourceColumn: montant_declare_grossiste
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_sell_out = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "fct_sell_out.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"mois", type date}, {"code_grossiste", type text}, {"code_pays", type text}, {"code_produit", type text}, {"code_localite", type text}, {"qte_sell_out", Int64.Type}, {"ca_sell_out", type number}, {"montant_declare_grossiste", type number}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

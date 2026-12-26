@@ -1,0 +1,87 @@
+/// Calendrier jour par jour, marqué comme table de dates.
+table dim_date
+	lineageTag: b05afe88-a184-5c4a-bf1e-59d09e8d5aca
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: ae17cab7-75c7-5659-99c7-df3081d5b1f2
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column annee
+		dataType: int64
+		formatString: 0
+		lineageTag: 17ccceaa-e431-58db-92c7-554caee801ed
+		summarizeBy: none
+		sourceColumn: annee
+
+		annotation SummarizationSetBy = Automatic
+
+	column num_mois
+		dataType: int64
+		formatString: 0
+		lineageTag: 60878fc1-62da-5e91-8b98-055b9662b1ab
+		summarizeBy: none
+		sourceColumn: num_mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom_mois
+		dataType: string
+		lineageTag: 16d754b3-b4a9-5f71-a8ab-ff9a07f48f63
+		summarizeBy: none
+		sourceColumn: nom_mois
+		sortByColumn: num_mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column mois_annee
+		dataType: string
+		lineageTag: bed82263-b3dd-52d9-a84b-e3f4fb225fa2
+		summarizeBy: none
+		sourceColumn: mois_annee
+		sortByColumn: debut_mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column annee_mois
+		dataType: string
+		lineageTag: 918e07ca-d1a0-528b-8fb1-8189e989468f
+		summarizeBy: none
+		sourceColumn: annee_mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column trimestre
+		dataType: string
+		lineageTag: d3d02a8f-91a1-5900-ab55-b8eaf010b609
+		summarizeBy: none
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column debut_mois
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 94ad7c52-a555-5ec9-8d71-b5ed77559bdc
+		summarizeBy: none
+		sourceColumn: debut_mois
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "dim_date.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"date", type date}, {"annee", Int64.Type}, {"num_mois", Int64.Type}, {"nom_mois", type text}, {"mois_annee", type text}, {"annee_mois", type text}, {"trimestre", type text}, {"debut_mois", type date}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

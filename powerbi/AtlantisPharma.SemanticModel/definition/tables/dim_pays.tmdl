@@ -1,0 +1,38 @@
+table dim_pays
+	lineageTag: 613be71c-52e6-5d52-9098-6e11f1b88a65
+
+	column code_pays
+		dataType: string
+		lineageTag: ee6068f3-572c-5de4-a713-4964244dfb3a
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom_pays
+		dataType: string
+		lineageTag: 5162de2c-d1a2-5262-b929-f50d667b42a4
+		summarizeBy: none
+		sourceColumn: nom_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column devise
+		dataType: string
+		lineageTag: a371de7c-9a78-5bf1-8a08-e51e09634726
+		summarizeBy: none
+		sourceColumn: devise
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_pays = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "dim_pays.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"code_pays", type text}, {"nom_pays", type text}, {"devise", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

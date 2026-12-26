@@ -1,0 +1,91 @@
+relationship e586cca5-49dd-5696-9ac2-90fd56685e26
+	fromColumn: fct_sell_out.mois
+	toColumn: dim_date.date
+
+relationship 43684172-4f74-5cf1-ab3a-53e295e2c12b
+	fromColumn: fct_sell_out.code_pays
+	toColumn: dim_pays.code_pays
+
+relationship 0eb2c0f7-9021-59ee-b832-d771de4ff631
+	fromColumn: fct_sell_out.code_produit
+	toColumn: dim_produit.code_produit
+
+relationship 1ec4bacd-45a3-5256-9a59-733d64934969
+	fromColumn: fct_sell_out.code_localite
+	toColumn: dim_localite.code_localite
+
+relationship 96a23dec-0532-540a-8bfd-543c65f34c85
+	fromColumn: fct_sell_out.code_grossiste
+	toColumn: dim_grossiste.code_grossiste
+
+relationship f0f23ec4-317d-5515-80bb-74db7f87940f
+	fromColumn: fct_sell_in.date_piece
+	toColumn: dim_date.date
+
+relationship 7c41f36f-19a9-5df9-a896-8695bb59ce1d
+	fromColumn: fct_sell_in.code_pays
+	toColumn: dim_pays.code_pays
+
+relationship 3290e63d-aaf5-508e-bc1c-5442996eef16
+	fromColumn: fct_sell_in.code_produit
+	toColumn: dim_produit.code_produit
+
+relationship 65c143f5-47dd-5185-a6c1-80db067077cf
+	fromColumn: fct_sell_in.code_grossiste
+	toColumn: dim_grossiste.code_grossiste
+
+relationship 4e97925b-5ee2-556a-8e89-63707aec073b
+	fromColumn: fct_stocks.mois
+	toColumn: dim_date.date
+
+relationship 7f88dcd7-ad80-5b4b-8806-b8684b2058a0
+	fromColumn: fct_stocks.code_pays
+	toColumn: dim_pays.code_pays
+
+relationship e5d6a2b9-8da7-5989-b7bf-d85dc8a8d29d
+	fromColumn: fct_stocks.code_produit
+	toColumn: dim_produit.code_produit
+
+relationship 082f2e49-b282-5b7f-8ec5-8fc7b573b416
+	fromColumn: fct_stocks.code_grossiste
+	toColumn: dim_grossiste.code_grossiste
+
+relationship ff989a4e-c38e-5800-b0fb-9cf030877606
+	fromColumn: fct_objectifs.mois
+	toColumn: dim_date.date
+
+relationship 1223f246-5ac5-51e9-a261-e77c487d17e7
+	fromColumn: fct_objectifs.code_pays
+	toColumn: dim_pays.code_pays
+
+relationship d167564a-7780-5658-afe1-818d11f6c096
+	fromColumn: fct_objectifs.code_produit
+	toColumn: dim_produit.code_produit
+
+relationship b1d52c21-b6be-5109-add4-40c9e126787c
+	fromColumn: fct_visites.date_visite
+	toColumn: dim_date.date
+
+relationship bdf27747-2963-5120-9101-89d17801d317
+	fromColumn: fct_visites.code_pays
+	toColumn: dim_pays.code_pays
+
+relationship 101ef1f0-b216-57c5-9981-16dcf43480e5
+	fromColumn: fct_visites.code_localite
+	toColumn: dim_localite.code_localite
+
+relationship 49bbdfc1-c7d8-5f0a-ac4a-52e476115628
+	fromColumn: fct_visites.matricule
+	toColumn: dim_delegue.matricule
+
+relationship dbfc9064-4977-53da-ba02-67ae662b8240
+	fromColumn: qualite_controles.mois
+	toColumn: dim_date.date
+
+relationship 9a513b27-d24b-5f99-ac17-917145f41c0a
+	fromColumn: qualite_controles.code_pays
+	toColumn: dim_pays.code_pays
+
+relationship cd3fb55a-a23a-5b48-a46b-e37640a913a8
+	fromColumn: qualite_controles.code_grossiste
+	toColumn: dim_grossiste.code_grossiste

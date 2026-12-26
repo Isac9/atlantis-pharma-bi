@@ -1,0 +1,7 @@
+/// Dossier où se trouvent les CSV exportés par export/exporter_marts.py (finir par \).
+expression DossierDonnees = "C:\atlantis-pharma-bi\data\gold\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c97cecb0-cdcf-5f8f-8272-d97f60ab0c59
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation

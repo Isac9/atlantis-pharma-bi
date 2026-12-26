@@ -1,0 +1,64 @@
+table dim_produit
+	lineageTag: 3c568062-59fd-5bd9-a2a9-3146d9f6b84a
+
+	column code_produit
+		dataType: string
+		lineageTag: 13fdfd45-cd97-58ff-9d83-54d8d8aa8939
+		summarizeBy: none
+		sourceColumn: code_produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column libelle_produit
+		dataType: string
+		lineageTag: ba442cf2-011d-5b49-b80f-98dbc6615a3c
+		summarizeBy: none
+		sourceColumn: libelle_produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column classe_therapeutique
+		dataType: string
+		lineageTag: fd494846-67b7-5d10-9a73-d08d9c3b038f
+		summarizeBy: none
+		sourceColumn: classe_therapeutique
+
+		annotation SummarizationSetBy = Automatic
+
+	column prix_cession_ht
+		dataType: double
+		formatString: #,0
+		lineageTag: ec2a3b39-079d-5200-bc34-48bec8217a55
+		summarizeBy: none
+		sourceColumn: prix_cession_ht
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_lancement
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 62df398a-0bea-57c1-879a-7540df4ff6d9
+		summarizeBy: none
+		sourceColumn: date_lancement
+
+		annotation SummarizationSetBy = Automatic
+
+	column statut_produit
+		dataType: string
+		lineageTag: 2e9e1534-a8e0-5723-b00c-ae0976b55f23
+		summarizeBy: none
+		sourceColumn: statut_produit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_produit = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "dim_produit.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"code_produit", type text}, {"libelle_produit", type text}, {"classe_therapeutique", type text}, {"prix_cession_ht", type number}, {"date_lancement", type date}, {"statut_produit", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

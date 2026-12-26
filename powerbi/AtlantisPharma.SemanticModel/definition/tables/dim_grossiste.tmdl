@@ -1,0 +1,46 @@
+table dim_grossiste
+	lineageTag: 877fb624-618f-5c49-8106-7e42b01a0fba
+
+	column code_grossiste
+		dataType: string
+		lineageTag: 237f8e21-a363-584b-bfb6-64fc8f902cd0
+		summarizeBy: none
+		sourceColumn: code_grossiste
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom_grossiste
+		dataType: string
+		lineageTag: 40faeb86-e3dc-5b5c-99bf-5ce3900f064f
+		summarizeBy: none
+		sourceColumn: nom_grossiste
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_pays
+		dataType: string
+		lineageTag: 4f5fb537-ab08-5dc3-bc72-f6a78d68646f
+		summarizeBy: none
+		sourceColumn: code_pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column format_fichiers
+		dataType: string
+		lineageTag: d786252c-f468-54dd-8285-255459c59e4e
+		summarizeBy: none
+		sourceColumn: format_fichiers
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_grossiste = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierDonnees & "dim_grossiste.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"code_grossiste", type text}, {"nom_grossiste", type text}, {"code_pays", type text}, {"format_fichiers", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
