@@ -2,59 +2,78 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "6d5f6dd399dc5a2a8910",
   "position": {
-    "x": 640,
-    "y": 85,
+    "x": 916,
+    "y": 72,
     "z": 5000,
-    "width": 290,
-    "height": 110,
+    "width": 370,
+    "height": 30,
     "tabOrder": 5000
   },
   "visual": {
-    "visualType": "card",
+    "visualType": "advancedSlicerVisual",
+    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
         "Values": {
           "projections": [
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Mesures"
+                      "Entity": "dim_pays"
                     }
                   },
-                  "Property": "Réalisation objectif %"
+                  "Property": "nom_pays"
                 }
               },
-              "queryRef": "Mesures.Réalisation objectif %",
-              "nativeQueryRef": "Réalisation objectif %"
+              "queryRef": "dim_pays.nom_pays",
+              "nativeQueryRef": "nom_pays"
             }
           ]
         }
       }
     },
-    "drillFilterOtherVisuals": true,
-    "visualContainerObjects": {
-      "title": [
+    "objects": {
+      "layout": [
         {
           "properties": {
-            "show": {
+            "rowCount": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "1L"
                 }
               }
             },
-            "text": {
+            "columnCount": {
               "expr": {
                 "Literal": {
-                  "Value": "'Réalisation objectif %'"
+                  "Value": "3L"
+                }
+              }
+            },
+            "maxTiles": {
+              "expr": {
+                "Literal": {
+                  "Value": "3L"
+                }
+              }
+            },
+            "cellPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "6L"
                 }
               }
             }
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "pays",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

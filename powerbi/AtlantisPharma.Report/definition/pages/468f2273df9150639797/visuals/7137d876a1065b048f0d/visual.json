@@ -2,68 +2,65 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "7137d876a1065b048f0d",
   "position": {
-    "x": 230,
-    "y": 10,
+    "x": 290,
+    "y": 14,
     "z": 2000,
-    "width": 220,
-    "height": 60,
+    "width": 1122,
+    "height": 36,
     "tabOrder": 2000
   },
   "visual": {
-    "visualType": "slicer",
-    "query": {
-      "queryState": {
-        "Values": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dim_pays"
-                    }
-                  },
-                  "Property": "nom_pays"
-                }
-              },
-              "queryRef": "dim_pays.nom_pays",
-              "nativeQueryRef": "nom_pays"
-            }
-          ]
-        }
-      }
-    },
+    "visualType": "pageNavigator",
     "drillFilterOtherVisuals": true,
     "objects": {
-      "data": [
+      "pages": [
         {
           "properties": {
-            "mode": {
+            "showHiddenPages": {
               "expr": {
                 "Literal": {
-                  "Value": "'Dropdown'"
+                  "Value": "false"
+                }
+              }
+            },
+            "showTooltipPages": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
           }
         }
-      ]
-    },
-    "visualContainerObjects": {
-      "title": [
+      ],
+      "layout": [
         {
           "properties": {
-            "show": {
+            "orientation": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "2D"
                 }
               }
             },
-            "text": {
+            "rowCount": {
               "expr": {
                 "Literal": {
-                  "Value": "'Pays'"
+                  "Value": "1L"
+                }
+              }
+            },
+            "columnCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "7L"
+                }
+              }
+            },
+            "cellPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "4L"
                 }
               }
             }

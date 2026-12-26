@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "a09b54ec05ea54df9961",
+  "displayName": "Infobulle",
+  "displayOption": "ActualSize",
+  "height": 190,
+  "width": 340,
+  "visibility": "HiddenInViewMode",
+  "type": "Tooltip",
+  "pageBinding": {
+    "name": "LiaisonBulle",
+    "type": "Tooltip"
+  }
+}

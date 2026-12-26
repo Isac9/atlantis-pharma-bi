@@ -1,0 +1,39 @@
+/// Paramètre de champ : axe d'analyse choisi par l'utilisateur.
+table Axe
+	lineageTag: 1b0ccb85-87e0-5fe7-bfc3-70b8049515a5
+
+	column Axe
+		dataType: string
+		lineageTag: 3ff0a110-9545-5841-8351-2721215e8d4a
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Axe Ordre'
+
+		relatedColumnDetails
+			groupByColumn: 'Axe Champs'
+
+	column 'Axe Champs'
+		dataType: string
+		isHidden
+		lineageTag: 8dc4ca37-2417-50f1-927d-3a8a6abc17ec
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Axe Ordre'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+	column 'Axe Ordre'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f4abbd3d-1fd8-5356-ba6b-84b6b58b64f0
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+	partition Axe = calculated
+		mode: import
+		source = { ("Zone", NAMEOF ( 'dim_localite'[nom_zone] ), 0), ("Pays", NAMEOF ( 'dim_pays'[nom_pays] ), 1), ("Classe", NAMEOF ( 'dim_produit'[classe_therapeutique] ), 2), ("Produit", NAMEOF ( 'dim_produit'[libelle_produit] ), 3) }

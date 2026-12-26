@@ -2,96 +2,78 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "65e8d849fc335bfe8df5",
   "position": {
-    "x": 20,
-    "y": 135,
+    "x": 916,
+    "y": 72,
     "z": 5000,
-    "width": 420,
-    "height": 565,
+    "width": 370,
+    "height": 30,
     "tabOrder": 5000
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "advancedSlicerVisual",
+    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
-        "Category": {
+        "Values": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "qualite_controles"
+                      "Entity": "dim_pays"
                     }
                   },
-                  "Property": "controle"
+                  "Property": "nom_pays"
                 }
               },
-              "queryRef": "qualite_controles.controle",
-              "nativeQueryRef": "controle",
-              "displayName": "Contrôle"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Mesures"
-                    }
-                  },
-                  "Property": "Nb contrôles en échec"
-                }
-              },
-              "queryRef": "Mesures.Nb contrôles en échec",
-              "nativeQueryRef": "Nb contrôles en échec"
+              "queryRef": "dim_pays.nom_pays",
+              "nativeQueryRef": "nom_pays"
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "Mesures"
-                  }
-                },
-                "Property": "Nb contrôles en échec"
-              }
-            },
-            "direction": "Descending"
-          }
-        ],
-        "isDefaultSort": true
       }
     },
-    "drillFilterOtherVisuals": true,
-    "visualContainerObjects": {
-      "title": [
+    "objects": {
+      "layout": [
         {
           "properties": {
-            "show": {
+            "rowCount": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "1L"
                 }
               }
             },
-            "text": {
+            "columnCount": {
               "expr": {
                 "Literal": {
-                  "Value": "'Échecs par contrôle'"
+                  "Value": "3L"
+                }
+              }
+            },
+            "maxTiles": {
+              "expr": {
+                "Literal": {
+                  "Value": "3L"
+                }
+              }
+            },
+            "cellPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "6L"
                 }
               }
             }
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "pays",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

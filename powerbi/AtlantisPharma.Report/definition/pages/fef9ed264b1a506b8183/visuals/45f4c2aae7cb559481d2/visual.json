@@ -2,144 +2,65 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "45f4c2aae7cb559481d2",
   "position": {
-    "x": 20,
-    "y": 85,
+    "x": 290,
+    "y": 14,
     "z": 2000,
-    "width": 1240,
-    "height": 615,
+    "width": 1122,
+    "height": 36,
     "tabOrder": 2000
   },
   "visual": {
-    "visualType": "tableEx",
-    "query": {
-      "queryState": {
-        "Values": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dictionnaire_kpi"
-                    }
-                  },
-                  "Property": "domaine"
-                }
-              },
-              "queryRef": "dictionnaire_kpi.domaine",
-              "nativeQueryRef": "domaine",
-              "displayName": "Domaine"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dictionnaire_kpi"
-                    }
-                  },
-                  "Property": "indicateur"
-                }
-              },
-              "queryRef": "dictionnaire_kpi.indicateur",
-              "nativeQueryRef": "indicateur",
-              "displayName": "Indicateur"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dictionnaire_kpi"
-                    }
-                  },
-                  "Property": "definition"
-                }
-              },
-              "queryRef": "dictionnaire_kpi.definition",
-              "nativeQueryRef": "definition",
-              "displayName": "Définition"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dictionnaire_kpi"
-                    }
-                  },
-                  "Property": "regle_de_calcul"
-                }
-              },
-              "queryRef": "dictionnaire_kpi.regle_de_calcul",
-              "nativeQueryRef": "regle_de_calcul",
-              "displayName": "Règle de calcul"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dictionnaire_kpi"
-                    }
-                  },
-                  "Property": "source"
-                }
-              },
-              "queryRef": "dictionnaire_kpi.source",
-              "nativeQueryRef": "source",
-              "displayName": "Source"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dictionnaire_kpi"
-                    }
-                  },
-                  "Property": "proprietaire_metier"
-                }
-              },
-              "queryRef": "dictionnaire_kpi.proprietaire_metier",
-              "nativeQueryRef": "proprietaire_metier",
-              "displayName": "Propriétaire"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dictionnaire_kpi"
-                    }
-                  },
-                  "Property": "niveau_fiabilite"
-                }
-              },
-              "queryRef": "dictionnaire_kpi.niveau_fiabilite",
-              "nativeQueryRef": "niveau_fiabilite",
-              "displayName": "Fiabilité"
-            }
-          ]
-        }
-      }
-    },
+    "visualType": "pageNavigator",
     "drillFilterOtherVisuals": true,
-    "visualContainerObjects": {
-      "title": [
+    "objects": {
+      "pages": [
         {
           "properties": {
-            "show": {
+            "showHiddenPages": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
-            "text": {
+            "showTooltipPages": {
               "expr": {
                 "Literal": {
-                  "Value": "'Dictionnaire des indicateurs'"
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "properties": {
+            "orientation": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "rowCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
+                }
+              }
+            },
+            "columnCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "7L"
+                }
+              }
+            },
+            "cellPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "4L"
                 }
               }
             }

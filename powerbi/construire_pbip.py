@@ -9,14 +9,18 @@ Puis ouvrir powerbi/AtlantisPharma.pbip avec Power BI Desktop et cliquer sur « 
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import uuid
 from pathlib import Path
 
+import design
+
 ICI = Path(__file__).resolve().parent
+SORTIE = Path(os.environ.get("ATLANTIS_SORTIE", ICI))   # autre dossier pour un essai sans toucher au projet
 NOM = "AtlantisPharma"
-MODELE = ICI / f"{NOM}.SemanticModel"
-RAPPORT = ICI / f"{NOM}.Report"
+MODELE = SORTIE / f"{NOM}.SemanticModel"
+RAPPORT = SORTIE / f"{NOM}.Report"
 DOSSIER_GOLD = str((ICI.parent / "data" / "gold").resolve()) + "\\"
 THEME = "Fluent2-CY26SU12"
 THEME_SOURCE = Path(r"C:\Program Files\Microsoft Power BI Desktop\bin\WebView2Resources\minerva\sharedresources\BaseThemes") / f"{THEME}.json"
@@ -117,17 +121,17 @@ MESURES = [
      "VAR DatesComparables = FILTER ( VALUES ( dim_date[date] ), dim_date[date] <= FinComparable )\n"
      "RETURN CALCULATE ( [CA Sell-out], SAMEPERIODLASTYEAR ( DatesComparables ) )", FCFA,
      "CA Sell-out de la même période un an plus tôt, limitée aux mois déjà chargés cette année (périmètre égal)."),
-    ("Ventes", "Évolution vs N-1 %", "DIVIDE ( [CA Sell-out] - [CA Sell-out N-1], [CA Sell-out N-1] )", PCT,
-     "Croissance du CA Sell-out par rapport à N-1."),
+    ("Ventes", "Évolution vs N-1 %", "IF ( HASONEVALUE ( dim_date[annee] ), DIVIDE ( [CA Sell-out] - [CA Sell-out N-1], [CA Sell-out N-1] ) )", PCT,
+     "Croissance du CA Sell-out par rapport à N-1. Vide sur plusieurs années : la première n'a pas de N-1."),
     ("Ventes", "CA Sell-out YTD", "TOTALYTD ( [CA Sell-out], dim_date[date] )", FCFA,
      "CA Sell-out cumulé depuis le 1er janvier."),
     ("Ventes", "Objectif CA",
      "VAR DernierMois = [Dernier mois de ventes]\n"
      "RETURN CALCULATE ( SUM ( fct_objectifs[objectif_ca] ), KEEPFILTERS ( dim_date[date] <= DernierMois ) )", FCFA,
      "Objectif de la finance, limité aux mois déjà chargés. N'existe pas par zone : à lire par pays ou produit."),
-    ("Ventes", "Réalisation objectif %", "DIVIDE ( [CA Sell-out], [Objectif CA] )", PCT,
-     "CA Sell-out / Objectif CA."),
-    ("Ventes", "Écart vs objectif", "[CA Sell-out] - [Objectif CA]", FCFA, "CA Sell-out moins l'objectif."),
+    ("Ventes", "Réalisation objectif %", "IF ( NOT ISFILTERED ( dim_localite[nom_zone] ), DIVIDE ( [CA Sell-out], [Objectif CA] ) )", PCT,
+     "CA Sell-out / Objectif CA. Vide par zone : la finance ne fixe pas d'objectif par zone."),
+    ("Ventes", "Écart vs objectif", "IF ( NOT ISFILTERED ( dim_localite[nom_zone] ), [CA Sell-out] - [Objectif CA] )", FCFA, "CA Sell-out moins l'objectif."),
     ("Sell-in", "CA Sell-in net", "SUM ( fct_sell_in[montant_net] )", FCFA,
      "Facturé par le labo aux grossistes, après remise, avoirs déduits (FCFA)."),
     ("Sell-in", "Qté Sell-in", "SUM ( fct_sell_in[qte_sell_in] )", ENTIER, "Boîtes facturées, avoirs déduits."),
@@ -145,7 +149,7 @@ MESURES = [
      "VAR DernierMois = [Dernier mois de stock]\n"
      "RETURN DIVIDE ( CALCULATE ( [Qté Sell-out], DATESINPERIOD ( dim_date[date], DernierMois, -3, MONTH ) ), 3 )",
      ENTIER, "Moyenne mensuelle des ventes sur les 3 mois qui finissent au dernier mois de stock."),
-    ("Stocks", "Couverture de stock (mois)", "DIVIDE ( [Stock fin (Qté)], [Ventes moyennes 3 mois (Qté)] )", DEC1,
+    ("Stocks", "Couverture de stock (mois)", "IF ( NOT ISFILTERED ( dim_localite[nom_zone] ), DIVIDE ( [Stock fin (Qté)], [Ventes moyennes 3 mois (Qté)] ) )", DEC1,
      "Nombre de mois de ventes couverts par le stock."),
     ("Stocks", "Taux de rupture %", "DIVIDE ( SUM ( fct_stocks[en_rupture] ), COUNTROWS ( fct_stocks ) )", PCT,
      "Part des couples produit x grossiste x mois à stock nul."),
@@ -216,7 +220,7 @@ def tmdl_table(nom: str, colonnes) -> str:
 def tmdl_mesures() -> str:
     l = ["/// Toutes les mesures DAX du modèle, rangées par dossier.", "table Mesures",
          f"\tlineageTag: {guid('table', 'Mesures')}", ""]
-    for dossier, nom, dax, fmt, desc in MESURES:
+    for dossier, nom, dax, fmt, desc, *categorie in MESURES + design.MESURES_DESIGN:
         l.append(f"\t/// {desc}")
         if "\n" in dax:
             l.append(f"\tmeasure {q(nom)} = ```")
@@ -224,9 +228,12 @@ def tmdl_mesures() -> str:
             l.append("\t\t\t```")
         else:
             l.append(f"\tmeasure {q(nom)} = {dax}")
-        l.append(f"\t\tformatString: {fmt}")
+        if fmt:
+            l.append(f"\t\tformatString: {fmt}")
         l.append(f"\t\tdisplayFolder: {dossier}")
         l.append(f"\t\tlineageTag: {guid('mesure', nom)}")
+        if categorie:
+            l.append(f"\t\tdataCategory: {categorie[0]}")
         l.append("")
     l += ["\tcolumn Colonne", "\t\tdataType: string", "\t\tisHidden", f"\t\tlineageTag: {guid('col', 'Mesures', 'Colonne')}",
           "\t\tsummarizeBy: none", "\t\tisNameInferred", "\t\tsourceColumn: [Colonne]", "",
@@ -234,6 +241,33 @@ def tmdl_mesures() -> str:
           "\tpartition Mesures = calculated", "\t\tmode: import", '\t\tsource = ROW ( "Colonne", "" )', "",
           "\tannotation PBI_Id = " + nom_court("mesures-id"), ""]
     return "\n".join(l)
+
+
+def tmdl_indicateur() -> str:
+    """Table déconnectée : les boutons CA / Boîtes / Visites."""
+    lignes = ", ".join(f'{{"{n}", {i}}}' for i, n in enumerate(design.INDICATEURS))
+    return "\n".join([
+        "/// Sélecteur de l'indicateur affiché (table sans relation).", "table Indicateur", f"\tlineageTag: {guid('table', 'Indicateur')}", "",
+        "\tcolumn Indicateur", "\t\tdataType: string", f"\t\tlineageTag: {guid('col', 'Indicateur', 'Indicateur')}", "\t\tsummarizeBy: none",
+        "\t\tisNameInferred", "\t\tsourceColumn: [Indicateur]", "\t\tsortByColumn: Ordre", "",
+        "\tcolumn Ordre", "\t\tdataType: int64", "\t\tisHidden", "\t\tformatString: 0", f"\t\tlineageTag: {guid('col', 'Indicateur', 'Ordre')}",
+        "\t\tsummarizeBy: none", "\t\tisNameInferred", "\t\tsourceColumn: [Ordre]", "",
+        "\tpartition Indicateur = calculated", "\t\tmode: import",
+        f'\t\tsource = DATATABLE ( "Indicateur", STRING, "Ordre", INTEGER, {{ {lignes} }} )', ""])
+
+
+def tmdl_axe() -> str:
+    """Paramètre de champ : l'utilisateur choisit l'axe d'analyse (pays, zone, classe, produit)."""
+    lignes = ", ".join(f"(\"{n}\", NAMEOF ( '{t}'[{c}] ), {i})" for i, (n, t, c) in enumerate(design.AXES))
+    return "\n".join([
+        "/// Paramètre de champ : axe d'analyse choisi par l'utilisateur.", "table Axe", f"\tlineageTag: {guid('table', 'Axe')}", "",
+        "\tcolumn Axe", "\t\tdataType: string", f"\t\tlineageTag: {guid('col', 'Axe', 'Axe')}", "\t\tsummarizeBy: none", "\t\tsourceColumn: [Value1]",
+        "\t\tsortByColumn: 'Axe Ordre'", "", "\t\trelatedColumnDetails", "\t\t\tgroupByColumn: 'Axe Champs'", "",
+        "\tcolumn 'Axe Champs'", "\t\tdataType: string", "\t\tisHidden", f"\t\tlineageTag: {guid('col', 'Axe', 'Champs')}", "\t\tsummarizeBy: none",
+        "\t\tsourceColumn: [Value2]", "\t\tsortByColumn: 'Axe Ordre'", "", "\t\textendedProperty ParameterMetadata =", "\t\t\t\t{",
+        '\t\t\t\t  "version": 3,', '\t\t\t\t  "kind": 2', "\t\t\t\t}", "",
+        "\tcolumn 'Axe Ordre'", "\t\tdataType: int64", "\t\tisHidden", "\t\tformatString: 0", f"\t\tlineageTag: {guid('col', 'Axe', 'Ordre')}", "\t\tsummarizeBy: none",
+        "\t\tsourceColumn: [Value3]", "", "\tpartition Axe = calculated", "\t\tmode: import", f"\t\tsource = {{ {lignes} }}", ""])
 
 
 def construire_modele():
@@ -246,7 +280,7 @@ def construire_modele():
         "$schema": f"{SCHEMA}/item/semanticModel/definitionProperties/1.0.0/schema.json",
         "version": "4.2", "settings": {}}, indent=2), encoding="utf-8")
     (d / "database.tmdl").write_text("database\n\tcompatibilityLevel: 1600\n\n", encoding="utf-8")
-    ordre = ["Mesures"] + list(TABLES)
+    ordre = ["Mesures", "Indicateur", "Axe"] + list(TABLES)
     (d / "model.tmdl").write_text("\n".join([
         "model Model",
         "\tculture: fr-FR",
@@ -276,6 +310,8 @@ def construire_modele():
         "",
     ]), encoding="utf-8")
     (d / "tables" / "Mesures.tmdl").write_text(tmdl_mesures(), encoding="utf-8")
+    (d / "tables" / "Indicateur.tmdl").write_text(tmdl_indicateur(), encoding="utf-8")
+    (d / "tables" / "Axe.tmdl").write_text(tmdl_axe(), encoding="utf-8")
     for nom, cols in TABLES.items():
         (d / "tables" / f"{nom}.tmdl").write_text(tmdl_table(nom, cols), encoding="utf-8")
     rel = []
@@ -305,140 +341,17 @@ def construire_modele():
 # ================================================================================================
 # 2. RAPPORT (PBIR)
 # ================================================================================================
-def mesure(nom):
-    return {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "Mesures"}}, "Property": nom}},
-            "queryRef": f"Mesures.{nom}", "nativeQueryRef": nom}
-
-
-def colonne(table, col, alias=None):
-    p = {"field": {"Column": {"Expression": {"SourceRef": {"Entity": table}}, "Property": col}},
-         "queryRef": f"{table}.{col}", "nativeQueryRef": col}
-    if alias:
-        p["displayName"] = alias
-    return p
-
-
-def lit(v):
-    return {"expr": {"Literal": {"Value": v}}}
-
-
-def visuel(page, n, type_, x, y, w, h, roles, titre=None, objets=None, tri=None):
-    v = {"visualType": type_, "query": {"queryState": {r: {"projections": p} for r, p in roles.items()}},
-         "drillFilterOtherVisuals": True}
-    if tri:
-        v["query"]["sortDefinition"] = {"sort": [{"field": tri[0]["field"], "direction": tri[1]}], "isDefaultSort": True}
-    if objets:
-        v["objects"] = objets
-    if titre:
-        v["visualContainerObjects"] = {"title": [{"properties": {"show": lit("true"), "text": lit(f"'{titre}'")}}]}
-    return {
-        "$schema": f"{SCHEMA}/item/report/definition/visualContainer/2.4.0/schema.json",
-        "name": nom_court("visuel", page, str(n)),
-        "position": {"x": x, "y": y, "z": n * 1000, "width": w, "height": h, "tabOrder": n * 1000},
-        "visual": v,
-    }
-
-
-def segment(page, n, x, y, w, table, col, titre):
-    return visuel(page, n, "slicer", x, y, w, 60, {"Values": [colonne(table, col)]}, titre,
-                  {"data": [{"properties": {"mode": lit("'Dropdown'")}}]})
-
-
-def carte(page, n, x, y, nom, w=220):
-    return visuel(page, n, "card", x, y, w, 110, {"Values": [mesure(nom)]}, nom)
-
-
-def pages():
-    P = []
-    # --- 1. Synthèse
-    v = [segment("synthese", 1, 20, 10, 200, "dim_date", "annee", "Année"),
-         segment("synthese", 2, 230, 10, 220, "dim_pays", "nom_pays", "Pays"),
-         carte("synthese", 3, 20, 85, "CA Sell-out", 290), carte("synthese", 4, 330, 85, "Évolution vs N-1 %", 290),
-         carte("synthese", 5, 640, 85, "Réalisation objectif %", 290), carte("synthese", 6, 950, 85, "Taux de rupture %", 310),
-         visuel("synthese", 7, "lineChart", 20, 210, 780, 490,
-                {"Category": [colonne("dim_date", "mois_annee", "Mois")],
-                 "Y": [mesure("CA Sell-out"), mesure("Objectif CA"), mesure("CA Sell-out N-1")]},
-                "CA Sell-out, objectif et N-1 par mois"),
-         visuel("synthese", 8, "clusteredBarChart", 820, 210, 440, 230,
-                {"Category": [colonne("dim_pays", "nom_pays", "Pays")], "Y": [mesure("CA Sell-out")]},
-                "CA Sell-out par pays", tri=(mesure("CA Sell-out"), "Descending")),
-         visuel("synthese", 9, "clusteredBarChart", 820, 455, 440, 245,
-                {"Category": [colonne("dim_produit", "classe_therapeutique", "Classe")], "Y": [mesure("Réalisation objectif %")]},
-                "Réalisation de l'objectif par classe", tri=(mesure("Réalisation objectif %"), "Descending"))]
-    P.append(("synthese", "Synthèse groupe", v))
-    # --- 2. Ventes par zone et produit
-    v = [segment("ventes", 1, 20, 10, 200, "dim_date", "annee", "Année"),
-         segment("ventes", 2, 230, 10, 220, "dim_pays", "nom_pays", "Pays"),
-         segment("ventes", 3, 460, 10, 260, "dim_produit", "classe_therapeutique", "Classe thérapeutique"),
-         visuel("ventes", 4, "clusteredBarChart", 20, 85, 500, 615,
-                {"Category": [colonne("dim_localite", "nom_zone", "Zone")], "Y": [mesure("CA Sell-out")]},
-                "CA Sell-out par zone", tri=(mesure("CA Sell-out"), "Descending")),
-         visuel("ventes", 5, "tableEx", 540, 85, 720, 615,
-                {"Values": [colonne("dim_produit", "libelle_produit", "Produit"), mesure("Qté Sell-out"), mesure("CA Sell-out"),
-                            mesure("Évolution vs N-1 %"), mesure("Réalisation objectif %")]},
-                "Performance par produit", tri=(mesure("CA Sell-out"), "Descending"))]
-    P.append(("ventes", "Ventes par zone et produit", v))
-    # --- 3. Stocks et ruptures
-    v = [segment("stocks", 1, 20, 10, 200, "dim_date", "annee", "Année"),
-         segment("stocks", 2, 230, 10, 220, "dim_pays", "nom_pays", "Pays"),
-         segment("stocks", 3, 460, 10, 240, "dim_grossiste", "nom_grossiste", "Grossiste"),
-         carte("stocks", 4, 20, 85, "Stock fin (Valeur)", 300), carte("stocks", 5, 340, 85, "Couverture de stock (mois)", 300),
-         carte("stocks", 6, 660, 85, "Taux de rupture %", 300), carte("stocks", 7, 980, 85, "Ratio Sell-out / Sell-in", 280),
-         visuel("stocks", 8, "lineChart", 20, 210, 600, 490,
-                {"Category": [colonne("dim_date", "mois_annee", "Mois")], "Y": [mesure("Taux de rupture %")]},
-                "Taux de rupture par mois"),
-         visuel("stocks", 9, "tableEx", 640, 210, 620, 490,
-                {"Values": [colonne("dim_produit", "libelle_produit", "Produit"), mesure("Stock fin (Qté)"),
-                            mesure("Ventes moyennes 3 mois (Qté)"), mesure("Couverture de stock (mois)"), mesure("Taux de rupture %")]},
-                "Stock et couverture par produit", tri=(mesure("Couverture de stock (mois)"), "Ascending"))]
-    P.append(("stocks", "Stocks et ruptures", v))
-    # --- 4. Sell-in / sell-out
-    v = [segment("flux", 1, 20, 10, 200, "dim_date", "annee", "Année"),
-         segment("flux", 2, 230, 10, 240, "dim_grossiste", "nom_grossiste", "Grossiste"),
-         visuel("flux", 3, "lineChart", 20, 85, 1240, 330,
-                {"Category": [colonne("dim_date", "mois_annee", "Mois")], "Y": [mesure("Qté Sell-in"), mesure("Qté Sell-out")]},
-                "Boîtes livrées (sell-in) et revendues (sell-out) par mois"),
-         visuel("flux", 4, "tableEx", 20, 430, 1240, 270,
-                {"Values": [colonne("dim_grossiste", "nom_grossiste", "Grossiste"), mesure("CA Sell-in net"), mesure("Qté Sell-in"),
-                            mesure("Qté Sell-out"), mesure("Ratio Sell-out / Sell-in"), mesure("Stock fin (Qté)")]},
-                "Synthèse par grossiste")]
-    P.append(("flux", "Sell-in et sell-out", v))
-    # --- 5. Qualité des données
-    v = [segment("qualite", 1, 20, 10, 200, "dim_date", "annee", "Année"),
-         segment("qualite", 2, 230, 10, 240, "qualite_controles", "statut", "Statut"),
-         carte("qualite", 3, 490, 10, "Taux de conformité %", 300), carte("qualite", 4, 810, 10, "Nb contrôles en échec", 300),
-         visuel("qualite", 5, "clusteredBarChart", 20, 135, 420, 565,
-                {"Category": [colonne("qualite_controles", "controle", "Contrôle")], "Y": [mesure("Nb contrôles en échec")]},
-                "Échecs par contrôle", tri=(mesure("Nb contrôles en échec"), "Descending")),
-         visuel("qualite", 6, "tableEx", 460, 135, 800, 565,
-                {"Values": [colonne("dim_date", "mois_annee", "Mois"), colonne("qualite_controles", "nom_grossiste", "Grossiste"),
-                            colonne("qualite_controles", "controle", "Contrôle"), colonne("qualite_controles", "statut", "Statut"),
-                            colonne("qualite_controles", "detail", "Détail")]},
-                "Détail des contrôles (filtrer le statut sur Échec)")]
-    P.append(("qualite", "Qualité des données", v))
-    # --- 6. Activité terrain
-    v = [segment("terrain", 1, 20, 10, 200, "dim_date", "annee", "Année"),
-         segment("terrain", 2, 230, 10, 220, "dim_pays", "nom_pays", "Pays"),
-         visuel("terrain", 3, "clusteredBarChart", 20, 85, 600, 615,
-                {"Category": [colonne("dim_delegue", "nom_delegue", "Délégué")], "Y": [mesure("Nb pharmacies visitées")]},
-                "Pharmacies visitées par délégué", tri=(mesure("Nb pharmacies visitées"), "Descending")),
-         visuel("terrain", 4, "tableEx", 640, 85, 620, 615,
-                {"Values": [colonne("dim_localite", "nom_zone", "Zone"), mesure("Nb pharmacies visitées"), mesure("CA Sell-out"),
-                            mesure("Évolution vs N-1 %")]},
-                "Visites et ventes par zone", tri=(mesure("Nb pharmacies visitées"), "Descending"))]
-    P.append(("terrain", "Activité terrain", v))
-    # --- 7. Dictionnaire des KPI
-    v = [segment("dico", 1, 20, 10, 260, "dictionnaire_kpi", "domaine", "Domaine"),
-         visuel("dico", 2, "tableEx", 20, 85, 1240, 615,
-                {"Values": [colonne("dictionnaire_kpi", "domaine", "Domaine"), colonne("dictionnaire_kpi", "indicateur", "Indicateur"),
-                            colonne("dictionnaire_kpi", "definition", "Définition"),
-                            colonne("dictionnaire_kpi", "regle_de_calcul", "Règle de calcul"),
-                            colonne("dictionnaire_kpi", "source", "Source"),
-                            colonne("dictionnaire_kpi", "proprietaire_metier", "Propriétaire"),
-                            colonne("dictionnaire_kpi", "niveau_fiabilite", "Fiabilité")]},
-                "Dictionnaire des indicateurs")]
-    P.append(("dico", "Dictionnaire des KPI", v))
-    return P
+def ecrire_page(dossier: Path, page):
+    ecrire_json(dossier / "page.json", {
+        "$schema": f"{SCHEMA}/item/report/definition/page/2.1.0/schema.json", "name": nom_court("page", page.cle), "displayName": page.titre,
+        "displayOption": "ActualSize" if page.cle == "bulle" else "FitToPage", "height": page.h, "width": page.l, **page.meta})
+    for n, (vis, x, y, w, h, *filtres) in enumerate(page.v, 1):
+        nom = nom_court("visuel", page.cle, str(n))
+        contenu = {"$schema": f"{SCHEMA}/item/report/definition/visualContainer/2.4.0/schema.json", "name": nom,
+                   "position": {"x": round(x, 1), "y": y, "z": n * 1000, "width": round(w, 1), "height": h, "tabOrder": n * 1000}, "visual": vis}
+        if filtres:
+            contenu["filterConfig"] = {"filters": filtres[0]}
+        ecrire_json(dossier / "visuals" / nom / "visual.json", contenu)
 
 
 def construire_rapport():
@@ -457,23 +370,23 @@ def construire_rapport():
     ecrire_json(d / "report.json", {
         "$schema": f"{SCHEMA}/item/report/definition/report/3.0.0/schema.json",
         "themeCollection": {"baseTheme": {"name": THEME, "reportVersionAtImport": {"visual": "2.4.0", "report": "3.0.0", "page": "2.1.0"},
-                                          "type": "SharedResources"}},
+                                          "type": "SharedResources"},
+                            "customTheme": {"name": "AtlantisNuit.json", "reportVersionAtImport": {"visual": "2.4.0", "report": "3.0.0", "page": "2.1.0"},
+                                            "type": "RegisteredResources"}},
         "resourcePackages": [{"name": "SharedResources", "type": "SharedResources",
-                              "items": [{"name": THEME, "path": f"BaseThemes/{THEME}.json", "type": "BaseTheme"}]}],
+                              "items": [{"name": THEME, "path": f"BaseThemes/{THEME}.json", "type": "BaseTheme"}]},
+                             {"name": "RegisteredResources", "type": "RegisteredResources",
+                              "items": [{"name": "AtlantisNuit.json", "path": "AtlantisNuit.json", "type": "CustomTheme"}]}],
         "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True,
                      "allowChangeFilterTypes": True, "useEnhancedTooltips": True},
     })
-    liste = pages()
+    ecrire_json(RAPPORT / "StaticResources" / "RegisteredResources" / "AtlantisNuit.json", design.theme())
+    liste = design.pages(lambda cle: nom_court("page", cle))
     ecrire_json(d / "pages" / "pages.json", {"$schema": f"{SCHEMA}/item/report/definition/pagesMetadata/1.0.0/schema.json",
-                                             "pageOrder": [nom_court("page", p) for p, _, _ in liste],
-                                             "activePageName": nom_court("page", liste[0][0])})
-    for p, titre, visuels in liste:
-        dp = d / "pages" / nom_court("page", p)
-        ecrire_json(dp / "page.json", {"$schema": f"{SCHEMA}/item/report/definition/page/2.1.0/schema.json",
-                                       "name": nom_court("page", p), "displayName": titre,
-                                       "displayOption": "FitToPage", "height": 720, "width": 1280})
-        for v in visuels:
-            ecrire_json(dp / "visuals" / v["name"] / "visual.json", v)
+                                             "pageOrder": [nom_court("page", p.cle) for p in liste],
+                                             "activePageName": nom_court("page", os.environ.get("ATLANTIS_PAGE", liste[0].cle))})
+    for page in liste:
+        ecrire_page(d / "pages" / nom_court("page", page.cle), page)
 
 
 def ecrire_json(chemin: Path, obj):
@@ -484,10 +397,10 @@ def ecrire_json(chemin: Path, obj):
 def main():
     construire_modele()
     construire_rapport()
-    ecrire_json(ICI / f"{NOM}.pbip", {"$schema": f"{SCHEMA}/pbip/pbipProperties/1.0.0/schema.json", "version": "1.0",
+    ecrire_json(SORTIE / f"{NOM}.pbip", {"$schema": f"{SCHEMA}/pbip/pbipProperties/1.0.0/schema.json", "version": "1.0",
                                       "artifacts": [{"report": {"path": f"{NOM}.Report"}}],
                                       "settings": {"enableAutoRecovery": True}})
-    print(f"Projet Power BI écrit : {ICI / (NOM + '.pbip')}")
+    print(f"Projet Power BI écrit : {SORTIE / (NOM + '.pbip')}")
     print(f"Source des données (paramètre DossierDonnees) : {DOSSIER_GOLD}")
 
 

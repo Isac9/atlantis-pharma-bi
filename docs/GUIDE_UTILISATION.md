@@ -139,17 +139,29 @@ Le chargement affiche alors `0 fichiers chargés, 293 inchangés ignorés` : un 
 
 ## 6. Le tour des 7 pages
 
+En haut de chaque page : le menu, les boutons **Année** et **Pays** (le choix suit d'une page à l'autre) et **Réinitialiser**, qui efface tous les filtres. Dans Power BI Desktop, le menu et les boutons d'action s'utilisent avec **Ctrl + clic**.
+
 | Page | Ce qu'on y voit | Ce qu'il faut savoir dire |
 |---|---|---|
-| **Synthèse groupe** | CA sell-out, évolution vs N-1, réalisation de l'objectif, taux de rupture ; courbe mensuelle CA / objectif / N-1 ; CA par pays ; réalisation par classe | N-1 est calculé **à périmètre égal** : 2026 (janvier à novembre) est comparé à janvier-novembre 2025, pas à toute l'année 2025 |
-| **Ventes par zone et produit** | CA par zone (19 zones), tableau par produit | L'objectif n'existe pas par zone (la finance le donne par pays et produit) : la réalisation se lit par pays ou produit |
-| **Stocks et ruptures** | Stock fin, couverture en mois, taux de rupture, ratio sell-out / sell-in | Le stock est **semi-additif** : sur une année, on prend le dernier mois, on ne fait jamais la somme des 12 mois |
-| **Sell-in et sell-out** | Boîtes livrées par le labo et boîtes revendues par les grossistes | Ratio > 1 : le grossiste déstocke ; < 1 : il stocke |
-| **Qualité des données** | Taux de conformité, contrôles en échec, détail ligne par ligne | Filtre le statut sur « Échec » : on voit la sous-déclaration de SahelMed (mars à juin 2026) et le fichier Pharmaflux manquant (novembre 2025) |
-| **Activité terrain** | Pharmacies visitées par délégué et par zone, à côté des ventes | — |
-| **Dictionnaire des KPI** | Définition, règle de calcul, source, propriétaire et fiabilité de chaque indicateur | La même définition est aussi dans la description de chaque mesure du modèle |
+| **Synthèse** | 4 indicateurs avec leur écart et leur courbe ; tendance (réalisé, objectif, N-1) ; répartition ; filiales ; stocks à surveiller | N-1 est calculé **à périmètre égal** : 2026 (janvier à novembre) est comparé à janvier-novembre 2025. Le fichier Pharmaflux de novembre 2025 manque : l'évolution 2026 est donc un peu surestimée, et la page le signale |
+| **Ventes** | Carte de chaleur zone × mois ; réalisation par classe ; performance par produit | L'objectif n'existe pas par zone (la finance le donne par pays et produit) : la réalisation se lit par pays ou produit |
+| **Explorer** | Arbre qui décompose le CA par pays, classe, produit, zone ou grossiste, dans l'ordre choisi | Répond à « d'où vient le chiffre ? » sans créer un nouveau rapport |
+| **Stocks** | Valeur, couverture en mois, taux de rupture, ratio sell-out / sell-in ; boîtes livrées et revendues ; détail par grossiste et par produit | Le stock est **semi-additif** : sur une année, on prend le dernier mois, jamais la somme des 12 mois. Ratio > 1 : le grossiste déstocke ; < 1 : il stocke |
+| **Terrain** | Visites et ventes par zone (nuage de points), visites par délégué | Deux zones avec les mêmes visites peuvent vendre très différemment : c'est une question à creuser, pas une preuve de cause à effet |
+| **Qualité** | Taux de conformité, contrôles en échec, journal ligne par ligne | On voit la sous-déclaration de SahelMed (mars à juin 2026) et le fichier Pharmaflux manquant (novembre 2025) |
+| **Dictionnaire** | Définition, règle de calcul, source, propriétaire et fiabilité de chaque indicateur | La même définition est aussi dans la description de chaque mesure du modèle |
 
-**À essayer :** sur la page Qualité, choisis Statut = Échec. Quatre lignes « Rapprochement stock / sell-in / sell-out » apparaissent pour SahelMed BF (mars à juin 2026), avec un écart de -36 % à -112 % : le grossiste a déclaré beaucoup moins de ventes que ce que son stock prouve.
+**Ce qui est interactif :**
+
+- **CA / Boîtes / Visites** : change l'indicateur des graphiques et leurs titres (table `Indicateur` sans relation + `SWITCH` en DAX).
+- **Zone / Pays / Classe / Produit** : change l'axe des barres (paramètre de champ `Axe`).
+- **Clic sur une filiale, une zone ou un produit** : filtre le reste de la page.
+- **Survol** d'une barre ou d'un produit : une infobulle avec le CA, l'évolution, la couverture et la réalisation.
+- **Clic droit sur un produit > Extraire (Drill through) > Fiche produit** : sa page détaillée.
+
+Quand un chiffre n'a pas de sens, le rapport ne l'affiche pas : pas de visites par produit, pas d'objectif ni de couverture par zone, pas d'évolution sur plusieurs années cumulées.
+
+**À essayer :** sur la page Qualité, laisse 2026 et Statut = Échec. Quatre lignes « Rapprochement stock / sell-in / sell-out » apparaissent pour SahelMed BF (mars à juin 2026), avec un écart de -36 % à -112 % : le grossiste a déclaré beaucoup moins de ventes que ce que son stock prouve.
 
 ---
 
@@ -221,7 +233,7 @@ Pour voir la documentation du modèle (lignage des tables) dans le navigateur :
 ```
 
 ### `powerbi/` — le modèle sémantique et le rapport
-- `construire_pbip.py` décrit **tout** le modèle en un seul endroit : tables, types, relations, mesures DAX avec leur description et leur dossier, rôles de sécurité, puis les 7 pages. Il écrit le projet au format **PBIP**, en texte : TMDL pour le modèle, PBIR (JSON) pour le rapport. Avantage : chaque changement se voit ligne par ligne dans Git.
+- `construire_pbip.py` décrit **tout** le modèle en un seul endroit : tables, types, relations, mesures DAX avec leur description et leur dossier, rôles de sécurité, puis les pages, dont le design (thème, sélecteurs, mini-courbes SVG) est dans `design.py`. Il écrit le projet au format **PBIP**, en texte : TMDL pour le modèle, PBIR (JSON) pour le rapport. Avantage : chaque changement se voit ligne par ligne dans Git.
 - Power Query lit les CSV avec la culture `en-US`, car les fichiers utilisent le point décimal alors que le modèle est en `fr-FR`.
 - Table de dates `dim_date` marquée comme table de dates, à partir du 01/01/2023 (des factures datent de fin décembre 2023).
 

@@ -4,6 +4,10 @@ Projet personnel de Data & BI : consolider les ventes, les stocks, les objectifs
 
 > L'entreprise est fictive et les données sont générées par le projet (`generateur/`), avec des anomalies réalistes à détecter.
 
+![Page Synthèse du rapport Power BI](docs/images/synthese.png)
+
+![Page Explorer : décomposition du CA](docs/images/explorer.png)
+
 ## Architecture
 
 ```mermaid
@@ -19,6 +23,7 @@ flowchart LR
 - **Intégration :** chaque grossiste a son format de fichier, ses codes produits et ses libellés de localités ; ils sont ramenés à un référentiel commun.
 - **Qualité :** 74 tests dbt et 6 contrôles métier, dont le rapprochement stock / livraisons / ventes qui repère les sous-déclarations d'un grossiste.
 - **Power BI (format PBIP) :** 7 pages, modèle en étoile, 21 mesures DAX (N-1 à périmètre égal, cumul annuel, couverture de stock), dictionnaire des KPI.
+- **Rapport interactif :** thème sombre sur mesure, choix de l'indicateur et de l'axe d'analyse, arbre de décomposition, infobulles, fiche produit par clic droit ; visuels natifs uniquement.
 - **Sécurité :** RLS par filiale et rôle dynamique par utilisateur.
 
 ## Lancer le projet

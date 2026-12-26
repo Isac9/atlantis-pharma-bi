@@ -30,8 +30,8 @@ table Mesures
 		displayFolder: Ventes
 		lineageTag: 235e945b-03b6-5760-b2d2-1c800bb64b1a
 
-	/// Croissance du CA Sell-out par rapport à N-1.
-	measure 'Évolution vs N-1 %' = DIVIDE ( [CA Sell-out] - [CA Sell-out N-1], [CA Sell-out N-1] )
+	/// Croissance du CA Sell-out par rapport à N-1. Vide sur plusieurs années : la première n'a pas de N-1.
+	measure 'Évolution vs N-1 %' = IF ( HASONEVALUE ( dim_date[annee] ), DIVIDE ( [CA Sell-out] - [CA Sell-out N-1], [CA Sell-out N-1] ) )
 		formatString: 0.0 %;-0.0 %;0.0 %
 		displayFolder: Ventes
 		lineageTag: fa616614-4640-5522-b606-57710bf4a382
@@ -51,14 +51,14 @@ table Mesures
 		displayFolder: Ventes
 		lineageTag: cb536ada-5108-521f-b472-1f16759c6567
 
-	/// CA Sell-out / Objectif CA.
-	measure 'Réalisation objectif %' = DIVIDE ( [CA Sell-out], [Objectif CA] )
+	/// CA Sell-out / Objectif CA. Vide par zone : la finance ne fixe pas d'objectif par zone.
+	measure 'Réalisation objectif %' = IF ( NOT ISFILTERED ( dim_localite[nom_zone] ), DIVIDE ( [CA Sell-out], [Objectif CA] ) )
 		formatString: 0.0 %;-0.0 %;0.0 %
 		displayFolder: Ventes
 		lineageTag: e00032e2-62d6-51be-8197-aaacb1633f18
 
 	/// CA Sell-out moins l'objectif.
-	measure 'Écart vs objectif' = [CA Sell-out] - [Objectif CA]
+	measure 'Écart vs objectif' = IF ( NOT ISFILTERED ( dim_localite[nom_zone] ), [CA Sell-out] - [Objectif CA] )
 		formatString: #,0
 		displayFolder: Ventes
 		lineageTag: 4ee892a7-b8e6-55ae-94c9-162bcd548fbc
@@ -115,7 +115,7 @@ table Mesures
 		lineageTag: b7371a01-3b4f-5a94-b2f0-818023e8cf49
 
 	/// Nombre de mois de ventes couverts par le stock.
-	measure 'Couverture de stock (mois)' = DIVIDE ( [Stock fin (Qté)], [Ventes moyennes 3 mois (Qté)] )
+	measure 'Couverture de stock (mois)' = IF ( NOT ISFILTERED ( dim_localite[nom_zone] ), DIVIDE ( [Stock fin (Qté)], [Ventes moyennes 3 mois (Qté)] ) )
 		formatString: #,0.0
 		displayFolder: Stocks
 		lineageTag: a464c8a7-1aab-5f41-857b-aeea71ff5cfd
@@ -143,6 +143,262 @@ table Mesures
 		formatString: #,0
 		displayFolder: Terrain
 		lineageTag: cccc818a-1665-59b2-88c3-fc80a237734d
+
+	/// Indicateur choisi avec les boutons : CA (M FCFA), boîtes (milliers) ou pharmacies visitées.
+	measure 'Valeur choisie' = ```
+			SWITCH ( SELECTEDVALUE ( Indicateur[Indicateur], "CA" ),
+			    "CA", DIVIDE ( [CA Sell-out], 1000000 ),
+			    "Boîtes", DIVIDE ( [Qté Sell-out], 1000 ),
+			    "Visites", IF ( NOT ISFILTERED ( dim_produit[libelle_produit] ) && NOT ISFILTERED ( dim_produit[classe_therapeutique] ), [Nb pharmacies visitées] ) )
+			```
+		formatString: #,0
+		displayFolder: Sélecteur
+		lineageTag: 62cb24b8-90aa-597d-825f-79800606be1c
+
+	/// Même indicateur, un an plus tôt, à périmètre égal.
+	measure 'Valeur choisie N-1' = ```
+			VAR Dates = FILTER ( VALUES ( dim_date[date] ), dim_date[date] <= EOMONTH ( [Dernier mois de ventes], 0 ) )
+			RETURN CALCULATE ( [Valeur choisie], SAMEPERIODLASTYEAR ( Dates ) )
+			```
+		formatString: #,0
+		displayFolder: Sélecteur
+		lineageTag: 0083cc7d-ec91-5d1d-afef-3ef209b78974
+
+	/// Objectif en M FCFA, affiché seulement quand l'indicateur choisi est le CA.
+	measure 'Objectif affiché' = IF ( SELECTEDVALUE ( Indicateur[Indicateur], "CA" ) = "CA", DIVIDE ( [Objectif CA], 1000000 ) )
+		formatString: #,0
+		displayFolder: Sélecteur
+		lineageTag: 6139d746-08a0-5cbc-88fc-73ed2410b978
+
+	/// Rappel des filtres en cours.
+	measure Contexte = ```
+			VAR Pays = IF ( ISFILTERED ( dim_pays[nom_pays] ), CONCATENATEX ( VALUES ( dim_pays[nom_pays] ), dim_pays[nom_pays], ", " ), "Groupe" )
+			VAR Fin = MIN ( MAX ( dim_date[date] ), EOMONTH ( [Dernier mois de ventes], 0 ) )
+			RETURN Pays & "  ·  jusqu'à " & FORMAT ( Fin, "mmmm yyyy", "fr-FR" )
+			```
+		displayFolder: Affichage
+		lineageTag: e0bf4e8f-b3e0-52c9-a504-2f4bb57f1d49
+
+	/// Titre de la courbe selon l'indicateur.
+	measure 'Titre tendance' = SWITCH ( SELECTEDVALUE ( Indicateur[Indicateur], "CA" ), "CA", "CA sell-out par mois, en M FCFA", "Boîtes", "Boîtes vendues par mois, en milliers", "Pharmacies visitées par mois" )
+		displayFolder: Affichage
+		lineageTag: 4616532e-515c-5d1c-bac3-964bd7c3531f
+
+	/// Titre des barres selon l'indicateur et l'axe.
+	measure 'Titre répartition' = ```
+			VAR i = SWITCH ( SELECTEDVALUE ( Indicateur[Indicateur], "CA" ), "CA", "CA (M FCFA)", "Boîtes", "Boîtes (milliers)", "Visites" )
+			VAR axe = MAX ( Axe[Axe Ordre] )
+			RETURN IF ( i = "Visites" && axe >= 2, "Les visites ne sont pas suivies par produit", i & " par " & SWITCH ( axe, 0, "zone", 1, "pays", 2, "classe", "produit" ) )
+			```
+		displayFolder: Affichage
+		lineageTag: dec72738-cb1a-55fb-a573-e4c1345dc3f6
+
+	/// CA en toutes lettres.
+	measure 'Texte CA' = FORMAT ( DIVIDE ( [CA Sell-out], 1000000 ), "#,0", "fr-FR" ) & " M FCFA"
+		displayFolder: Affichage
+		lineageTag: e0cfbe4f-ac7a-5cbb-bac8-d6bd750456f8
+
+	/// Réalisation de l'objectif.
+	measure 'Texte réalisation' = IF ( ISBLANK ( [Réalisation objectif %] ), "n.d. par zone", FORMAT ( [Réalisation objectif %], "0.0 %", "fr-FR" ) )
+		displayFolder: Affichage
+		lineageTag: d4a74910-106a-51d9-9110-1b117d9a91ba
+
+	/// Couverture de stock.
+	measure 'Texte couverture' = IF ( ISBLANK ( [Couverture de stock (mois)] ), "n.d. par zone", FORMAT ( [Couverture de stock (mois)], "0.0", "fr-FR" ) & " mois" )
+		displayFolder: Affichage
+		lineageTag: 23666722-235a-525c-b6df-edc7b5e7cd49
+
+	/// Pharmacies visitées.
+	measure 'Texte visites' = FORMAT ( [Nb pharmacies visitées], "#,0", "fr-FR" )
+		displayFolder: Affichage
+		lineageTag: 9891b8d6-6557-50fb-88d0-3c00c019709c
+
+	/// Valeur du stock.
+	measure 'Texte stock' = FORMAT ( DIVIDE ( [Stock fin (Valeur)], 1000000 ), "#,0", "fr-FR" ) & " M FCFA"
+		displayFolder: Affichage
+		lineageTag: cc4e53df-8e52-5fc0-a76e-3d6ab89eb920
+
+	/// Taux de rupture.
+	measure 'Texte rupture' = FORMAT ( [Taux de rupture %], "0.0 %", "fr-FR" )
+		displayFolder: Affichage
+		lineageTag: e84486dd-de00-5ebd-b357-c8b4affe5710
+
+	/// Ratio sell-out / sell-in.
+	measure 'Texte ratio' = FORMAT ( [Ratio Sell-out / Sell-in], "0.00", "fr-FR" )
+		displayFolder: Affichage
+		lineageTag: c086715a-7123-5f36-9953-1b01100029a9
+
+	/// Conformité des contrôles.
+	measure 'Texte conformité' = FORMAT ( [Taux de conformité %], "0.0 %", "fr-FR" )
+		displayFolder: Affichage
+		lineageTag: 2679881d-9b76-5b1b-9e57-4d5ac2583677
+
+	/// Nombre d'échecs.
+	measure 'Texte échecs' = FORMAT ( [Nb contrôles en échec], "0" )
+		displayFolder: Affichage
+		lineageTag: 8cf0427d-a161-5210-8636-fdebb1c4aa30
+
+	/// Évolution du CA avec son signe.
+	measure 'Delta CA' = ```
+			VAR v = [Évolution vs N-1 %]
+			RETURN IF ( ISBLANK ( v ), "n.d.", IF ( v >= 0, "▲ +", "▼ −" ) & FORMAT ( ABS ( v ), "0.0 %", "fr-FR" ) & " vs N-1" )
+			```
+		displayFolder: Affichage
+		lineageTag: e386a99e-232e-5577-bf4d-dc6912d340e7
+
+	/// Écart à l'objectif avec son signe.
+	measure 'Delta objectif' = ```
+			VAR v = DIVIDE ( [Écart vs objectif], 1000000 )
+			RETURN IF ( NOT ISBLANK ( v ), IF ( v >= 0, "▲ +", "▼ −" ) & FORMAT ( ABS ( v ), "#,0", "fr-FR" ) & " M FCFA", " " )
+			```
+		displayFolder: Affichage
+		lineageTag: 621740f0-5cc2-5125-bc27-766b756ee170
+
+	/// Évolution des visites avec son signe.
+	measure 'Delta visites' = ```
+			VAR Dates = FILTER ( VALUES ( dim_date[date] ), dim_date[date] <= EOMONTH ( [Dernier mois de ventes], 0 ) )
+			VAR n = CALCULATE ( [Nb pharmacies visitées], SAMEPERIODLASTYEAR ( Dates ) )
+			VAR v = IF ( HASONEVALUE ( dim_date[annee] ), DIVIDE ( [Nb pharmacies visitées] - n, n ) )
+			RETURN IF ( ISBLANK ( v ), "n.d.", IF ( v >= 0, "▲ +", "▼ −" ) & FORMAT ( ABS ( v ), "0.0 %", "fr-FR" ) & " vs N-1" )
+			```
+		displayFolder: Affichage
+		lineageTag: d2c4041d-e17b-5f66-9e59-623b91f2d06e
+
+	/// Produits dont la couverture de stock est inférieure à 1 mois.
+	measure 'Produits à risque' = COUNTROWS ( FILTER ( VALUES ( dim_produit[code_produit] ), VAR c = [Couverture de stock (mois)] RETURN NOT ISBLANK ( c ) && c < 1 ) ) + 0
+		formatString: 0
+		displayFolder: Affichage
+		lineageTag: 2b8f3271-c4c9-5b6b-aa5c-0082eb707b6f
+
+	/// Alerte de couverture.
+	measure 'Delta stock' = IF ( ISBLANK ( [Couverture de stock (mois)] ), " ", [Produits à risque] & " produits < 1 mois" )
+		displayFolder: Affichage
+		lineageTag: 56d522be-c829-59ee-abec-fcdccf08926b
+
+	/// Couleur selon le signe.
+	measure 'Couleur CA' = IF ( [Évolution vs N-1 %] >= 0, "#3DD68C", "#FF6B70" )
+		displayFolder: Affichage
+		lineageTag: a0d0d869-a46c-5afa-8391-37e265ee402d
+
+	/// Vert dès 100 %, ambre dès 90 %, rouge en dessous.
+	measure 'Couleur objectif' = ```
+			VAR r = [Réalisation objectif %]
+			RETURN IF ( ISBLANK ( r ), "#9299A6", IF ( r >= 1, "#3DD68C", IF ( r >= 0.9, "#FFC53D", "#FF6B70" ) ) )
+			```
+		displayFolder: Affichage
+		lineageTag: 5e25234b-37d5-56eb-a935-43c167a7b415
+
+	/// Couleur de l'alerte.
+	measure 'Couleur stock' = IF ( [Produits à risque] = 0, "#3DD68C", "#FFC53D" )
+		displayFolder: Affichage
+		lineageTag: c40547ea-1ff2-51f1-8956-032be24f4fa0
+
+	/// Rouge sous 0,8 mois de stock, ambre sous 1 mois, vert au-delà.
+	measure 'Couleur couverture' = ```
+			VAR c = [Couverture de stock (mois)]
+			RETURN SWITCH ( TRUE (), ISBLANK ( c ), "#9299A6", c < 0.8, "#FF6B70", c < 1, "#FFC53D", "#3DD68C" )
+			```
+		displayFolder: Affichage
+		lineageTag: 8abcb166-9718-505e-b621-c7c303347056
+
+	/// Intensité de la carte de chaleur.
+	measure 'Couleur chaleur' = ```
+			VAR v = [Valeur choisie]
+			VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( fct_sell_out, dim_localite[nom_zone], dim_date[debut_mois] ), "x", [Valeur choisie] ), ALLSELECTED () )
+			VAR p = DIVIDE ( v - MINX ( T, [x] ), MAXX ( T, [x] ) - MINX ( T, [x] ) )
+			RETURN SWITCH ( TRUE (), ISBLANK ( v ), "#121419", p < 0.1, "#1A1B1E", p < 0.2, "#262319", p < 0.35, "#3A3219", p < 0.5, "#574818", p < 0.7, "#7A6217", "#A07D18" )
+			```
+		displayFolder: Affichage
+		lineageTag: 47aa8312-1033-5df8-845f-462b3283c169
+
+	/// Couleur du statut.
+	measure 'Couleur statut' = SWITCH ( SELECTEDVALUE ( qualite_controles[statut] ), "OK", "#3DD68C", "Échec", "#FF6B70", "#9299A6" )
+		displayFolder: Affichage
+		lineageTag: ea403292-0975-5120-8bd6-af65076300a9
+
+	/// Fichiers de ventes non reçus un an plus tôt : ils gonflent l'évolution.
+	measure 'Fichiers manquants N-1' = ```
+			VAR Dates = FILTER ( VALUES ( dim_date[date] ), dim_date[date] <= EOMONTH ( [Dernier mois de ventes], 0 ) )
+			RETURN CALCULATE ( [Nb contrôles en échec], SAMEPERIODLASTYEAR ( Dates ), qualite_controles[code_controle] = "C1" ) + 0
+			```
+		formatString: 0
+		displayFolder: Affichage
+		lineageTag: 3cd7752d-1ffc-528f-be59-a808f736bf68
+
+	/// Phrase de synthèse qui suit les filtres.
+	measure Lecture = ```
+			VAR e = [Évolution vs N-1 %]
+			VAR r = [Réalisation objectif %]
+			VAR T = ADDCOLUMNS ( VALUES ( dim_pays[nom_pays] ), "e", [Évolution vs N-1 %] )
+			VAR Meilleur = MAXX ( TOPN ( 1, T, [e], DESC ), dim_pays[nom_pays] )
+			RETURN IF ( ISBLANK ( e ), "Pas de comparaison à N-1 sur cette période. Objectif réalisé à " & FORMAT ( r, "0 %", "fr-FR" ) & ".", "Les ventes " & IF ( e >= 0, "progressent de ", "reculent de " ) & FORMAT ( ABS ( e ), "0.0 %", "fr-FR" )
+			    & IF ( ISBLANK ( r ), ".", " et l'objectif est réalisé à " & FORMAT ( r, "0 %", "fr-FR" ) & "." )
+			    & IF ( COUNTROWS ( T ) > 1, " Meilleure dynamique : " & Meilleur & ".", "" )
+			    & IF ( [Fichiers manquants N-1] > 0, " Attention : " & [Fichiers manquants N-1] & " fichier de ventes manque en N-1.", "" ) )
+			```
+		displayFolder: Affichage
+		lineageTag: 7fb1279a-29c8-5095-a7c4-f88ea30f2109
+
+	/// Mini-courbe du CA sur 12 mois.
+	measure 'Courbe CA' = ```
+			VAR Fin = MIN ( MAX ( dim_date[date] ), EOMONTH ( [Dernier mois de ventes], 0 ) )
+			VAR Debut = EOMONTH ( Fin, -12 ) + 1
+			VAR Mois = CALCULATETABLE ( VALUES ( dim_date[debut_mois] ), REMOVEFILTERS ( dim_date ), dim_date[date] >= Debut, dim_date[date] <= Fin )
+			VAR T = ADDCOLUMNS ( Mois, "v", VAR m = dim_date[debut_mois] RETURN CALCULATE ( [CA Sell-out], REMOVEFILTERS ( dim_date ), dim_date[debut_mois] = m ) + 0 )
+			VAR Haut = MAXX ( T, [v] )
+			VAR Bas = MINX ( T, [v] )
+			VAR Points = CONCATENATEX ( T, 40 + 92 * DATEDIFF ( Debut, dim_date[debut_mois], MONTH ) & " " & ( 260 - INT ( DIVIDE ( 220 * ( [v] - Bas ), Haut - Bas, 110 ) ) ), " ", dim_date[debut_mois] )
+			VAR Dernier = MAXX ( FILTER ( T, DATEDIFF ( Debut, dim_date[debut_mois], MONTH ) = 11 ), [v] )
+			VAR YFin = 260 - INT ( DIVIDE ( 220 * ( Dernier - Bas ), Haut - Bas, 110 ) )
+			RETURN IF ( Haut > 0, "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 300'>" & "<polyline fill='none' stroke='%23FFC53D' stroke-width='20' stroke-linejoin='round' stroke-linecap='round' points='" & Points & "'/><circle cx='1052' cy='" & YFin & "' r='32' fill='%23F2F3F5'/>" & "</svg>" )
+			```
+		displayFolder: Affichage
+		lineageTag: e4ed22ad-fa0d-5f39-8af4-d930569ee050
+		dataCategory: ImageUrl
+
+	/// Mini-courbe des visites sur 12 mois.
+	measure 'Courbe visites' = ```
+			VAR Fin = MIN ( MAX ( dim_date[date] ), EOMONTH ( [Dernier mois de ventes], 0 ) )
+			VAR Debut = EOMONTH ( Fin, -12 ) + 1
+			VAR Mois = CALCULATETABLE ( VALUES ( dim_date[debut_mois] ), REMOVEFILTERS ( dim_date ), dim_date[date] >= Debut, dim_date[date] <= Fin )
+			VAR T = ADDCOLUMNS ( Mois, "v", VAR m = dim_date[debut_mois] RETURN CALCULATE ( [Nb pharmacies visitées], REMOVEFILTERS ( dim_date ), dim_date[debut_mois] = m ) + 0 )
+			VAR Haut = MAXX ( T, [v] )
+			VAR Bas = MINX ( T, [v] )
+			VAR Points = CONCATENATEX ( T, 40 + 92 * DATEDIFF ( Debut, dim_date[debut_mois], MONTH ) & " " & ( 260 - INT ( DIVIDE ( 220 * ( [v] - Bas ), Haut - Bas, 110 ) ) ), " ", dim_date[debut_mois] )
+			VAR Dernier = MAXX ( FILTER ( T, DATEDIFF ( Debut, dim_date[debut_mois], MONTH ) = 11 ), [v] )
+			VAR YFin = 260 - INT ( DIVIDE ( 220 * ( Dernier - Bas ), Haut - Bas, 110 ) )
+			RETURN IF ( Haut > 0, "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 300'>" & "<polyline fill='none' stroke='%236EA8FE' stroke-width='20' stroke-linejoin='round' stroke-linecap='round' points='" & Points & "'/><circle cx='1052' cy='" & YFin & "' r='32' fill='%23F2F3F5'/>" & "</svg>" )
+			```
+		displayFolder: Affichage
+		lineageTag: 25dba754-2b71-51d9-bb33-d44d969fe468
+		dataCategory: ImageUrl
+
+	/// Barre de réalisation ; le trait blanc marque l'objectif.
+	measure 'Barre objectif' = ```
+			VAR r = [Réalisation objectif %]
+			VAR l = INT ( MIN ( r, 1.25 ) * 800 )
+			VAR c = IF ( r >= 1, "%233DD68C", IF ( r >= 0.9, "%23FFC53D", "%23FF6B70" ) )
+			RETURN IF ( NOT ISBLANK ( r ), "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 300'>" & "<rect x='40' y='120' width='1000' height='60' rx='30' fill='%2324272F'/><rect x='40' y='120' width='" & l & "' height='60' rx='30' fill='" & c & "'/><rect x='834' y='80' width='12' height='140' fill='%23F2F3F5'/>" & "</svg>" )
+			```
+		displayFolder: Affichage
+		lineageTag: 16e2a901-b82b-5991-9f51-932d3ecafbcb
+		dataCategory: ImageUrl
+
+	/// Cinq pastilles : une pour 0,4 mois de stock.
+	measure 'Pastilles stock' = ```
+			VAR c = [Couverture de stock (mois)]
+			VAR n = MIN ( 5, ROUNDUP ( c / 0.4, 0 ) )
+			VAR coul = SUBSTITUTE ( [Couleur couverture], "#", "%23" )
+			RETURN IF ( NOT ISBLANK ( c ), "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 300'>" & CONCATENATEX ( GENERATESERIES ( 1, 5 ), "<rect x='" & ( 40 + 190 * ( [Value] - 1 ) ) & "' y='80' width='150' height='140' rx='30' fill='" & IF ( [Value] <= n, coul, "%2324272F" ) & "'/>", "", [Value] ) & "</svg>" )
+			```
+		displayFolder: Affichage
+		lineageTag: b902a32b-2fb2-581d-8b8a-45e5ac4f4ee4
+		dataCategory: ImageUrl
+
+	/// Nom du produit de la fiche.
+	measure 'Produit affiché' = SELECTEDVALUE ( dim_produit[libelle_produit], "Tous les produits" )
+		displayFolder: Affichage
+		lineageTag: ba873a44-d52f-5b72-a921-de7500927b63
 
 	column Colonne
 		dataType: string

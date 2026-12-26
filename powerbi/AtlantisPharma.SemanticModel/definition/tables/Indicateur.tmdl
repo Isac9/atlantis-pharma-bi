@@ -1,0 +1,24 @@
+/// Sélecteur de l'indicateur affiché (table sans relation).
+table Indicateur
+	lineageTag: 1769d374-5103-53a6-96e6-405a72a8087a
+
+	column Indicateur
+		dataType: string
+		lineageTag: 2ffba94d-ee26-5945-9fa4-ac1276f47cea
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Indicateur]
+		sortByColumn: Ordre
+
+	column Ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ed0eb513-4695-5158-9578-3c81e5d1c799
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ordre]
+
+	partition Indicateur = calculated
+		mode: import
+		source = DATATABLE ( "Indicateur", STRING, "Ordre", INTEGER, { {"CA", 0}, {"Boîtes", 1}, {"Visites", 2} } )

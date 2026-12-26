@@ -1,0 +1,299 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "f6786ba5af6853c08baa",
+  "position": {
+    "x": 28,
+    "y": 118,
+    "z": 6000,
+    "width": 1384,
+    "height": 666,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dictionnaire_kpi"
+                    }
+                  },
+                  "Property": "domaine"
+                }
+              },
+              "queryRef": "dictionnaire_kpi.domaine",
+              "nativeQueryRef": "domaine",
+              "displayName": "Domaine"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dictionnaire_kpi"
+                    }
+                  },
+                  "Property": "indicateur"
+                }
+              },
+              "queryRef": "dictionnaire_kpi.indicateur",
+              "nativeQueryRef": "indicateur",
+              "displayName": "Indicateur"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dictionnaire_kpi"
+                    }
+                  },
+                  "Property": "definition"
+                }
+              },
+              "queryRef": "dictionnaire_kpi.definition",
+              "nativeQueryRef": "definition",
+              "displayName": "Définition"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dictionnaire_kpi"
+                    }
+                  },
+                  "Property": "regle_de_calcul"
+                }
+              },
+              "queryRef": "dictionnaire_kpi.regle_de_calcul",
+              "nativeQueryRef": "regle_de_calcul",
+              "displayName": "Règle de calcul"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dictionnaire_kpi"
+                    }
+                  },
+                  "Property": "source"
+                }
+              },
+              "queryRef": "dictionnaire_kpi.source",
+              "nativeQueryRef": "source",
+              "displayName": "Source"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dictionnaire_kpi"
+                    }
+                  },
+                  "Property": "proprietaire_metier"
+                }
+              },
+              "queryRef": "dictionnaire_kpi.proprietaire_metier",
+              "nativeQueryRef": "proprietaire_metier",
+              "displayName": "Propriétaire"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dictionnaire_kpi"
+                    }
+                  },
+                  "Property": "niveau_fiabilite"
+                }
+              },
+              "queryRef": "dictionnaire_kpi.niveau_fiabilite",
+              "nativeQueryRef": "niveau_fiabilite",
+              "displayName": "Fiabilité"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "5D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "80D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dictionnaire_kpi.domaine"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "170D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dictionnaire_kpi.indicateur"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "380D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dictionnaire_kpi.definition"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "280D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dictionnaire_kpi.regle_de_calcul"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "170D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dictionnaire_kpi.source"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "140D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dictionnaire_kpi.proprietaire_metier"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "120D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "dictionnaire_kpi.niveau_fiabilite"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dictionnaire des indicateurs'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Une seule définition par indicateur, avec son propriétaire et son niveau de fiabilité.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

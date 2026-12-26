@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "7675a9a88d43546cb2f8",
+  "displayName": "Fiche produit",
+  "displayOption": "FitToPage",
+  "height": 810,
+  "width": 1440,
+  "visibility": "HiddenInViewMode",
+  "type": "Drillthrough",
+  "pageBinding": {
+    "name": "LiaisonFiche",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "ParamProduit",
+        "boundFilter": "FiltreProduit",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_produit"
+              }
+            },
+            "Property": "libelle_produit"
+          }
+        }
+      }
+    ]
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "FiltreProduit",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_produit"
+              }
+            },
+            "Property": "libelle_produit"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  }
+}
